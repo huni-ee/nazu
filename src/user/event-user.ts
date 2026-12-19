@@ -7,9 +7,10 @@
 import type { FeedMessageHidden, FeedUser, Member } from '../grpc/generated/arisa.pb.js';
 
 import { User } from './user.js';
+import { loadHiddenUsers, loadInvitedUsers } from './feed-users.js';
 
 /**
- * 메세지를 삭제한 유저를 담는 객체. `User`를 상속하지 않습니다.
+ * 메시지를 삭제한 유저
  */
 export class DeleteUser {
   /**
@@ -23,7 +24,7 @@ export class DeleteUser {
 }
 
 /**
- * 메세지를 수정한 유저를 담는 객체. `User`를 상속하지 않습니다.
+ * 메시지를 수정한 유저
  */
 export class EditUser {
   /**
@@ -37,37 +38,37 @@ export class EditUser {
 }
 
 /**
- * 오픈채팅방에 들어온 유저를 담는 객체. `User`를 상속하지 않습니다.
+ * 오픈채팅방에 들어온 유저
  */
 export class JoinUser {
   /**
-   * 들어온 유저
+   * 들어온 유저. 정보가 없으면 `null`
    */
-  readonly joinedUser: User;
+  readonly joinedUser: User | null;
 
   /** @internal */
-  constructor(user: FeedUser) {
+  constructor(user: FeedUser | undefined) {
     this.joinedUser = User.fromFeed(user);
   }
 }
 
 /**
- * 채팅방을 나간 유저를 담는 객체. `User`를 상속하지 않습니다.
+ * 채팅방을 나간 유저
  */
 export class LeaveUser {
   /**
-   * 나간 유저
+   * 나간 유저. 정보가 없으면 `null`
    */
-  readonly leftUser: User;
+  readonly leftUser: User | null;
 
   /** @internal */
-  constructor(user: FeedUser) {
+  constructor(user: FeedUser | undefined) {
     this.leftUser = User.fromFeed(user);
   }
 }
 
 /**
- * 강퇴한 유저와 강퇴된 유저를 담는 객체. `User`를 상속하지 않습니다.
+ * 강퇴한 유저와 강퇴된 유저
  */
 export class KickUser {
   /**
@@ -75,19 +76,19 @@ export class KickUser {
    */
   readonly kickedBy: User | null;
   /**
-   * 강퇴된 유저
+   * 강퇴된 유저. 정보가 없으면 `null`
    */
-  readonly kickedUser: User;
+  readonly kickedUser: User | null;
 
   /** @internal */
-  constructor(kickedBy: User | null, kickedUser: FeedUser) {
+  constructor(kickedBy: User | null, kickedUser: FeedUser | undefined) {
     this.kickedBy = kickedBy;
     this.kickedUser = User.fromFeed(kickedUser);
   }
 }
 
 /**
- * 초대한 유저와 초대된 유저를 담는 객체. `User`를 상속하지 않습니다.
+ * 초대한 유저와 초대된 유저
  */
 export class InviteUser {
   /**
@@ -110,22 +111,21 @@ export class InviteUser {
     users: readonly FeedUser[],
     loadUsers: (userIds: string[]) => Promise<User[]>
   ): Promise<InviteUser | null> {
-    const invitedUsers = await loadUsers(users.map((user) => user.id));
-    if (invitedUsers.length === 0) return null;
-    return new InviteUser(invitedBy, [...invitedUsers] as [User, ...User[]]);
+    const invitedUsers = await loadInvitedUsers(users, loadUsers);
+    return invitedUsers === null ? null : new InviteUser(invitedBy, invitedUsers);
   }
 }
 
 /**
- * 메세지를 가린 유저와 가려진 메세지의 작성자를 담는 객체. `User`를 상속하지 않습니다.
+ * 메시지를 가린 유저와 가려진 메시지의 작성자
  */
 export class HideUser {
   /**
-   * 메세지를 가린 유저. 정보가 없으면 `null`
+   * 메시지를 가린 유저. 정보가 없으면 `null`
    */
   readonly hiddenBy: User | null;
   /**
-   * 가려진 메세지를 보낸 유저 목록. 찾지 못한 유저는 `null`
+   * 가려진 메시지를 보낸 유저 목록. 찾지 못한 유저는 `null`
    */
   readonly hiddenUsers: [User | null, ...(User | null)[]];
 
@@ -140,19 +140,13 @@ export class HideUser {
     data: FeedMessageHidden,
     loadUser: (member: Member | undefined) => Promise<User | null>
   ): Promise<HideUser | null> {
-    const messages = data.messageIds.map((logId) =>
-      data.previousMessages.find((message) => message.messageId === logId)
-    );
-    if (messages.some((message) => message === undefined)) return null;
-
-    const users = await Promise.all(messages.map((message) => loadUser(message?.author)));
-    if (users.length === 0) return null;
-    return new HideUser(hiddenBy, [...users] as [User | null, ...(User | null)[]]);
+    const users = await loadHiddenUsers(data, loadUser);
+    return users === null ? null : new HideUser(hiddenBy, users);
   }
 }
 
 /**
- * 부방장 임명·해제나 방장 위임에 관련된 유저를 담는 객체. `User`를 상속하지 않습니다.
+ * 부방장 임명·해제나 방장 위임에 관련된 유저
  */
 export class MemberTypeChangeUser {
   /**

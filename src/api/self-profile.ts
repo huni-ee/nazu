@@ -7,21 +7,20 @@
 import axios from 'axios';
 import type {
   Credential,
-  KakaoResponse,
   MainProfile,
   ProfileListResponse,
   SelfPostPageResponse,
   SelfPostsResponse,
   SelfProfileDetail,
   SelfProfileResponse,
-  SelfRequestResult
+  RequestResult
 } from './types.js';
-import { JsonUtil } from '../utils/json/index.js';
+import { getHeaders, getJson } from './request.js';
 
 /**
- * 등록된 프로필 목록을 조회한다.
+ * 등록된 프로필 목록 조회
  */
-function requestProfileList(credential: Credential): Promise<SelfRequestResult> {
+function requestProfileList(credential: Credential): Promise<RequestResult> {
   return axios.get<string>('https://talk-pilsner.kakao.com/talk/profile/list', {
     headers: getHeaders(credential),
     responseType: 'text',
@@ -30,9 +29,9 @@ function requestProfileList(credential: Credential): Promise<SelfRequestResult> 
 }
 
 /**
- * 선택한 내 프로필의 상세 정보를 조회한다.
+ * 선택한 내 프로필의 상세 정보 조회
  */
-function requestSelfProfile(credential: Credential, profileId: string): Promise<SelfRequestResult> {
+function requestSelfProfile(credential: Credential, profileId: string): Promise<RequestResult> {
   return axios.get<string>('https://talk-pilsner.kakao.com/talk/profile25/me', {
     headers: getHeaders(credential),
     params: { profileId, lastSeenAt: '0' },
@@ -44,7 +43,7 @@ function requestSelfProfile(credential: Credential, profileId: string): Promise<
 /**
  * 내 게시물 상세를 조회한다. 큰 게시물 ID는 문자열로 전달한다.
  */
-function requestSelfPosts(credential: Credential, postIds: readonly string[]): Promise<SelfRequestResult> {
+function requestSelfPosts(credential: Credential, postIds: readonly string[]): Promise<RequestResult> {
   return axios.get<string>('https://talk-pilsner.kakao.com/talk/profile25/post/view/me', {
     headers: getHeaders(credential),
     params: { postIds: postIds.join(',') },
@@ -54,9 +53,9 @@ function requestSelfPosts(credential: Credential, postIds: readonly string[]): P
 }
 
 /**
- * 선택한 내 프로필의 게시물 목록 다음 페이지를 조회한다.
+ * 선택한 내 프로필의 게시물 목록 다음 페이지 조회
  */
-function requestSelfPostPage(credential: Credential, profileId: string, cursor: string): Promise<SelfRequestResult> {
+function requestSelfPostPage(credential: Credential, profileId: string, cursor: string): Promise<RequestResult> {
   return axios.get<string>('https://talk-pilsner.kakao.com/talk/profile25/post/list/me', {
     headers: getHeaders(credential),
     params: { profileId, cursor },
@@ -97,22 +96,6 @@ export async function initSelfPosts(credential: Credential, postIds: readonly st
 export async function initSelfPostPage(credential: Credential, cursor: string): Promise<SelfPostPageResponse> {
   const { main } = await getMainProfile(credential);
   return getJson<SelfPostPageResponse>(await requestSelfPostPage(credential, main.profileId, cursor));
-}
-
-function getHeaders(credential: Credential): Record<string, string> {
-  return {
-    A: 'android/26.10.1/ko',
-    Authorization: `${credential.accessToken}-${credential.deviceUuid}`,
-    'User-Agent': 'KT/26.10.1 An/14 ko'
-  };
-}
-
-function getJson<T extends KakaoResponse>(response: SelfRequestResult): T {
-  const data = JsonUtil.parseLossless<T>(response.data);
-  if (data.status !== 0) {
-    throw new Error(`Kakao API error: ${data.status} body=${response.data}`);
-  }
-  return data;
 }
 
 async function getMainProfile(

@@ -6,7 +6,7 @@
 
 import type { Channel } from '../channel/channel.js';
 import type { MessageChat } from '../chat/message.js';
-import { getDatabase } from '../utils/database/index.js';
+import { getDatabase } from '../util/database.js';
 import type { User } from '../user/user.js';
 
 type MessageMethod<This, Args extends unknown[] = [], Result extends void | Promise<void> = void | Promise<void>> = (
@@ -48,9 +48,9 @@ function decorate(check: MessageCheck): MessageDecorator {
 }
 
 /**
- * 답장이나 스레드 메세지일 때만 리스너를 실행합니다. 아니면 답장으로 다시 요청하라는 안내를 채팅방에 보냅니다.
+ * 답장이나 스레드 메시지일 때만 리스너를 실행합니다. 아니면 답장으로 다시 요청하라는 안내를 채팅방에 보냅니다.
  *
- * 메세지 리스너를 감싸거나 클래스 메서드 데코레이터로 씁니다.
+ * 메시지 리스너를 감싸거나 클래스 메서드 데코레이터로 씁니다.
  *
  * @example
  * ```ts
@@ -63,12 +63,12 @@ function decorate(check: MessageCheck): MessageDecorator {
 export const isReply = decorate(async (chat, channel) => {
   if (chat.isReply()) return true;
 
-  await channel.send('메세지에 답장하여 요청하세요.');
+  await channel.send('메시지에 답장하여 요청하세요.');
   return false;
 });
 
 /**
- * 앞뒤 공백을 뺀 메세지가 두 단어 이상일 때만 리스너를 실행합니다.
+ * 메시지가 두 단어 이상일 때만 리스너 실행
  */
 export const hasParam = decorate((chat) => chat.text.trim().split(/\s+/).length > 1);
 
@@ -83,7 +83,7 @@ export const isAdmin = decorate((chat) => adminCheck(chat.user));
 export const isNotBanned = decorate((chat) => !banCheck(chat.user));
 
 /**
- * 유저가 관리자 목록에 있는지 확인합니다.
+ * 관리자 등록 여부 확인
  *
  * 관리자와 밴 목록은 실행 폴더의 `data/arisa.db`에 저장됩니다. 유저가 `null`이거나 데이터베이스가 아직 준비되지 않았으면 `false`를 돌려줍니다.
  */
@@ -105,7 +105,7 @@ export function adminCheck(user: User | null): boolean {
 }
 
 /**
- * 유저가 밴 목록에 있는지 확인합니다.
+ * 밴 등록 여부 확인
  *
  * 관리자와 밴 목록은 실행 폴더의 `data/arisa.db`에 저장됩니다. 유저가 `null`이거나 데이터베이스가 아직 준비되지 않았으면 `false`를 돌려줍니다.
  */

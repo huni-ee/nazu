@@ -43,14 +43,14 @@ export interface MessageChatInput {
 }
 
 /**
- * 메세지. `message` 이벤트 리스너의 `chat` 인자나 메세지 조회 메서드로 받습니다.
+ * 메시지. `message` 이벤트 리스너의 `chat` 인자나 메시지 조회 메서드로 받습니다.
  *
  * 사진, 동영상 같은 종류는 하위 클래스로 받고 `isPhoto()` 같은 메서드로 좁힙니다.
  * 답장은 `chat instanceof ReplyChat`으로 확인합니다.
  */
 export class MessageChat extends Chat {
   /**
-   * 메세지 로그 ID
+   * 메시지 로그 ID
    */
   readonly id: string;
 
@@ -60,12 +60,12 @@ export class MessageChat extends Chat {
   readonly threadId: string | null;
 
   /**
-   * 받은 메세지 타입 번호. 삭제된 메세지는 삭제 표시(`0x4000`)가 더해져 있습니다.
+   * 받은 메시지 타입 번호. 삭제된 메시지는 삭제 표시(`0x4000`)가 더해져 있습니다.
    */
   readonly type: number;
 
   /**
-   * `type`에서 삭제 표시(`0x4000`)를 뺀 메세지 타입 번호
+   * `type`에서 삭제 표시(`0x4000`)를 뺀 메시지 타입 번호
    *
    * 1 일반, 2 사진, 3 동영상, 5 음성, 12·20·25 이모티콘, 17 프로필, 18 파일, 26 답장, 27 여러 장의 사진, 100 지도.
    * 카카오맵 공유가 아닌 100과 모르는 번호는 `MessageChat`으로 받습니다.
@@ -73,7 +73,7 @@ export class MessageChat extends Chat {
   readonly originType: number;
 
   /**
-   * 메세지 내용
+   * 메시지 내용
    */
   readonly text: string;
 
@@ -83,7 +83,7 @@ export class MessageChat extends Chat {
   readonly attachment: Attachment;
 
   /**
-   * 메세지 원본 데이터
+   * 메시지 원본 데이터
    */
   readonly raw: MessageChatRaw;
 
@@ -103,7 +103,7 @@ export class MessageChat extends Chat {
     if (helper !== undefined) messageClients.set(this, { helper, channel: channel as Channel });
     this.raw = {
       logId: data.messageId,
-      threadId: data.threadId ?? null,
+      threadId: this.threadId,
       type: data.messageType,
       scope: toScope(data.scope),
       message: data.message,
@@ -129,7 +129,7 @@ export class MessageChat extends Chat {
   }
 
   /**
-   * `text`에서 첫 번째 띄어쓰기 앞부분. 띄어쓰기가 없으면 메세지 전체
+   * `text`에서 첫 번째 띄어쓰기 앞부분. 띄어쓰기가 없으면 메시지 전체
    */
   get command(): string {
     const index = this.text.indexOf(' ');
@@ -159,7 +159,7 @@ export class MessageChat extends Chat {
   }
 
   /**
-   * 이 메세지를 읽은 유저 목록
+   * 이 메시지를 읽은 유저 목록
    */
   get readMembers(): Promise<User[]> {
     const { helper, channel } = messageClient(this);
@@ -167,7 +167,7 @@ export class MessageChat extends Chat {
   }
 
   /**
-   * 이 메세지를 읽지 않은 유저 목록
+   * 이 메시지를 읽지 않은 유저 목록
    */
   get unreadMembers(): Promise<User[]> {
     const { helper, channel } = messageClient(this);
@@ -175,9 +175,9 @@ export class MessageChat extends Chat {
   }
 
   /**
-   * 이 메세지보다 앞의 메세지를 조회합니다. 없으면 `null`
+   * 이 메시지보다 앞의 메시지를 조회합니다. 없으면 `null`
    *
-   * @param count 앞으로 갈 개수. 소수점 아래는 버리고, `0`이면 이 메세지를, 음수면 뒤쪽 메세지를 돌려줍니다.
+   * @param count 앞으로 갈 개수. 소수점 아래는 버리고, `0`이면 이 메시지를, 음수면 뒤쪽 메시지를 돌려줍니다.
    */
   getPrevChat(count = 1): Promise<MessageChat | null> {
     count = Math.trunc(count);
@@ -188,9 +188,9 @@ export class MessageChat extends Chat {
   }
 
   /**
-   * 이 메세지보다 뒤의 메세지를 조회합니다. 없으면 `null`
+   * 이 메시지보다 뒤의 메시지를 조회합니다. 없으면 `null`
    *
-   * @param count 뒤로 갈 개수. 소수점 아래는 버리고, `0`이면 이 메세지를, 음수면 앞쪽 메세지를 돌려줍니다.
+   * @param count 뒤로 갈 개수. 소수점 아래는 버리고, `0`이면 이 메시지를, 음수면 앞쪽 메시지를 돌려줍니다.
    */
   getNextChat(count = 1): Promise<MessageChat | null> {
     count = Math.trunc(count);
@@ -201,9 +201,9 @@ export class MessageChat extends Chat {
   }
 
   /**
-   * 답장이나 스레드의 원본 메세지를 조회합니다. 답장은 첨부 데이터의 `src_logId`를, 그 밖에는 `threadId`를 씁니다.
+   * 답장이나 스레드의 원본 메시지를 조회합니다. 답장은 첨부 데이터의 `src_logId`를, 그 밖에는 `threadId`를 씁니다.
    *
-   * @throws 원본 메세지 ID가 없을 때
+   * @throws 원본 메시지 ID가 없을 때
    */
   getSource(): Promise<MessageChat> {
     let logId = this.threadId;
@@ -211,21 +211,21 @@ export class MessageChat extends Chat {
       logId = String((this.attachment as Partial<ReplyAttachment>).src_logId ?? '');
     }
 
-    if (!logId) throw new Error('원본 메세지가 없습니다.');
+    if (!logId) throw new Error('원본 메시지가 없습니다.');
 
     const { helper, channel } = messageClient(this);
     return helper.getMessage(channel, logId);
   }
 
   /**
-   * 일반 메세지 여부
+   * 일반 메시지 여부
    */
   isNormal(): this is NormalChat {
     return false;
   }
 
   /**
-   * 미니 이모티콘이 들어 있는 메세지 여부
+   * 미니 이모티콘이 들어 있는 메시지 여부
    */
   isMiniEmoticon(): this is MiniEmoticonChat {
     return false;
@@ -288,7 +288,7 @@ export class MessageChat extends Chat {
   }
 
   /**
-   * 답장이거나 스레드에 속한 메세지 여부.
+   * 답장이거나 스레드에 속한 메시지 여부.
    * 타입을 좁히지 않으므로 {@link ReplyChat}인지는 `chat instanceof ReplyChat`으로 확인하세요.
    */
   isReply(): boolean {
@@ -297,7 +297,7 @@ export class MessageChat extends Chat {
 }
 
 /**
- * 일반 텍스트 메세지
+ * 일반 텍스트 메시지
  */
 export class NormalChat extends MessageChat {
   override isNormal(): this is NormalChat {
@@ -305,7 +305,7 @@ export class NormalChat extends MessageChat {
   }
 
   /**
-   * 외치기 메세지 여부
+   * 외치기 메시지 여부
    */
   hasShout(): boolean {
     return this.attachment.shout === true;
@@ -313,7 +313,7 @@ export class NormalChat extends MessageChat {
 }
 
 /**
- * 미니 이모티콘이 들어 있는 메세지
+ * 미니 이모티콘이 들어 있는 메시지
  */
 export class MiniEmoticonChat extends MessageChat {
   override isMiniEmoticon(): this is MiniEmoticonChat {
@@ -329,7 +329,7 @@ export class MiniEmoticonChat extends MessageChat {
 }
 
 /**
- * 사진 메세지
+ * 사진 메시지
  */
 export class PhotoChat extends MessageChat {
   override isPhoto(): this is PhotoChat {
@@ -345,7 +345,7 @@ export class PhotoChat extends MessageChat {
 }
 
 /**
- * 동영상 메세지
+ * 동영상 메시지
  */
 export class VideoChat extends MessageChat {
   override isVideo(): this is VideoChat {
@@ -361,7 +361,7 @@ export class VideoChat extends MessageChat {
 }
 
 /**
- * 음성 메세지
+ * 음성 메시지
  */
 export class AudioChat extends MessageChat {
   override isAudio(): this is AudioChat {
@@ -377,7 +377,7 @@ export class AudioChat extends MessageChat {
 }
 
 /**
- * 이모티콘 메세지
+ * 이모티콘 메시지
  */
 export class EmoticonChat extends MessageChat {
   override isEmoticon(): this is EmoticonChat {
@@ -393,7 +393,7 @@ export class EmoticonChat extends MessageChat {
 }
 
 /**
- * 지도 메세지
+ * 지도 메시지
  */
 export class MapChat extends MessageChat {
   override isMap(): this is MapChat {
@@ -409,7 +409,7 @@ export class MapChat extends MessageChat {
 }
 
 /**
- * 프로필 공유 메세지
+ * 프로필 공유 메시지
  */
 export class ProfileChat extends MessageChat {
   override isProfile(): this is ProfileChat {
@@ -425,7 +425,7 @@ export class ProfileChat extends MessageChat {
 }
 
 /**
- * 파일 메세지
+ * 파일 메시지
  */
 export class FileChat extends MessageChat {
   override isFile(): this is FileChat {
@@ -441,11 +441,11 @@ export class FileChat extends MessageChat {
 }
 
 /**
- * 답장 메세지. 전용 타입 가드가 없으니 `chat instanceof ReplyChat`으로 확인합니다.
+ * 답장 메시지. 전용 타입 가드가 없으니 `chat instanceof ReplyChat`으로 확인합니다.
  */
 export class ReplyChat extends MessageChat {
   /**
-   * 답장 정보. 답장 대상 메세지는 `src_`로 시작하는 키에 있습니다.
+   * 답장 정보. 답장 대상 메시지는 `src_`로 시작하는 키에 있습니다.
    */
   get reply(): ReplyAttachment {
     return this.attachment as ReplyAttachment;
@@ -453,7 +453,7 @@ export class ReplyChat extends MessageChat {
 }
 
 /**
- * 여러 장의 사진을 묶은 메세지
+ * 여러 장의 사진을 묶은 메시지
  */
 export class MultiPhotoChat extends MessageChat {
   override isMultiPhoto(): this is MultiPhotoChat {
@@ -509,7 +509,7 @@ function toScope(value: number): MessageScopeName {
 function messageClient(chat: object) {
   const client = messageClients.get(chat);
   if (client === undefined) {
-    throw new Error('이 메세지에서는 조회할 수 없습니다.');
+    throw new Error('이 메시지에서는 조회할 수 없습니다.');
   }
   return client;
 }

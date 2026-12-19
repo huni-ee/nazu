@@ -13,7 +13,7 @@ import {
   type Credential,
   type FriendsListData
 } from '../../../api/index.js';
-import { isLongId } from '../../../utils/id/index.js';
+import { isLongId } from '../../../util/id.js';
 import { readCredential } from '../credential.js';
 import { HttpError, sendJson } from '../http.js';
 import { findPost, readPostCursor } from '../posts.js';

@@ -51,7 +51,11 @@ export class User {
   /**
    * @internal 피드에 담긴 ID와 닉네임만으로 유저를 만듭니다. 프로필 이미지는 없습니다.
    */
-  static fromFeed(user: FeedUser): User {
+  static fromFeed(user: FeedUser): User;
+  /** @internal */
+  static fromFeed(user: FeedUser | undefined): User | null;
+  static fromFeed(user: FeedUser | undefined): User | null {
+    if (user === undefined) return null;
     return new User(user.id, user.nickname);
   }
 
@@ -100,14 +104,14 @@ export class User {
    * 방장 여부. 역할 정보가 없는 기본 `User`는 `false`
    */
   isHost(): boolean {
-    return false;
+    return (this.isNormalUser() || this.isOpenUser()) && this.memberType === 'host';
   }
 
   /**
    * 부방장 여부. 역할 정보가 없는 기본 `User`는 `false`
    */
   isModerator(): boolean {
-    return false;
+    return (this.isNormalUser() || this.isOpenUser()) && this.memberType === 'moderator';
   }
 }
 

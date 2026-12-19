@@ -60,7 +60,7 @@ export class ClientHelper {
   }
 
   /**
-   * 중복 요청을 합쳐 ID 순서대로 유저 목록을 가져온다.
+   * 중복 ID는 한 번만 조회하고 요청 순서대로 반환
    */
   async getUsersById(userIds: readonly string[]): Promise<(NormalUser | OpenUser | UserSelf)[]> {
     const ids = [...userIds];
@@ -144,6 +144,12 @@ export class ClientHelper {
   /**
    * 멤버 데이터를 채팅방 종류에 맞는 유저 객체로 바꾼다.
    */
+  async createUser(channel: Channel, member: Member, normalMemberType?: NormalMemberType): Promise<User>;
+  async createUser(
+    channel: Channel,
+    member: Member | undefined,
+    normalMemberType?: NormalMemberType
+  ): Promise<User | null>;
   async createUser(
     channel: Channel,
     member: Member | undefined,
@@ -166,8 +172,7 @@ export class ClientHelper {
           this.store.getTeamHostId(channel.id),
           this.store.getTeamModeratorIds(channel.id)
         ]);
-        if (member.id === hostId) memberType = 'host';
-        else if (moderatorIds.includes(member.id)) memberType = 'moderator';
+        memberType = getTeamMemberType(member.id, [hostId, moderatorIds]);
       }
 
       return channel.createUser(member, memberType, this.botName);
@@ -190,7 +195,7 @@ export class ClientHelper {
   }
 
   /**
-   * 메세지 데이터와 유저 정보로 `MessageChat`을 만든다.
+   * 메시지 데이터와 유저 정보로 `MessageChat`을 만든다.
    */
   async createMessage(data: MessageEvent, channel: Channel, user?: User | null): Promise<MessageChat> {
     const messageUser = user === undefined ? await this.createMessageUser(channel, data) : user;
@@ -198,15 +203,14 @@ export class ClientHelper {
   }
 
   /**
-   * 메세지 작성자 정보를 조회한다.
+   * 메시지 작성자 정보 조회
    */
   async createMessageUser(channel: Channel, data: MessageEvent): Promise<User | null> {
-    if (data.author === undefined) return null;
     return this.createUser(channel, data.author);
   }
 
   /**
-   * 채팅방 유저 목록을 조회한다.
+   * 채팅방 유저 목록 조회
    */
   async getUsers(channel: Channel, userIds: string[]): Promise<User[]> {
     if (userIds.length === 0) return [];
@@ -227,18 +231,15 @@ export class ClientHelper {
     for (const member of requestedMembers) {
       let memberType: NormalMemberType | undefined;
       if (teamRoles !== null) {
-        if (member.id === teamRoles[0]) memberType = 'host';
-        else if (teamRoles[1].includes(member.id)) memberType = 'moderator';
-        else memberType = 'member';
+        memberType = getTeamMemberType(member.id, teamRoles);
       }
-      const user = await this.createUser(channel, member, memberType);
-      if (user !== null) users.push(user);
+      users.push(await this.createUser(channel, member, memberType));
     }
     return users;
   }
 
   /**
-   * 메세지 하나를 조회한다.
+   * 메시지 하나 조회
    */
   async getMessage(channel: Channel, logId: string): Promise<MessageChat> {
     const event = await this.grpc.getMessage(channel.id, logId);
@@ -246,7 +247,7 @@ export class ClientHelper {
   }
 
   /**
-   * 여러 메세지를 조회한다.
+   * 여러 메시지 조회
    */
   async getMessages(channel: Channel, logIds: string[]): Promise<MessageChat[]> {
     if (logIds.length === 0) return [];
@@ -263,14 +264,14 @@ export class ClientHelper {
     return Promise.all(
       logIds.map((logId, index) => {
         const event = events[index];
-        if (event === undefined) throw new Error('메세지 정보가 없습니다.');
+        if (event === undefined) throw new Error('메시지 정보가 없습니다.');
         return this.readMessageEvent(channel, logId, event, getTeamRoles);
       })
     );
   }
 
   /**
-   * 메세지를 읽은 유저 목록을 조회한다. `read`가 `false`면 읽지 않은 유저를 조회한다.
+   * 메시지를 읽은 유저 목록을 조회한다. `read`가 `false`면 읽지 않은 유저를 조회한다.
    */
   async getMessageReaders(channel: Channel, logId: string, read: boolean): Promise<User[]> {
     const userIds = await this.store.getReaderIds(channel.id, logId, read);
@@ -278,7 +279,7 @@ export class ClientHelper {
   }
 
   /**
-   * 기준 메세지에서 `offset`만큼 떨어진 메세지를 조회한다.
+   * 기준 메시지에서 `offset`만큼 떨어진 메시지 조회
    */
   async getNearbyMessage(channel: Channel, logId: string, offset: number): Promise<MessageChat | null> {
     if (offset === 0) return this.getMessage(channel, logId);
@@ -302,7 +303,7 @@ export class ClientHelper {
       return this.createMessageWithRoles(event.value.message, channel, getTeamRoles);
     }
     if (event.value?.$case !== 'feed') {
-      throw new Error('메세지 정보가 없습니다.');
+      throw new Error('메시지 정보가 없습니다.');
     }
 
     const stored = await this.store.getMessageRow(channel.id, logId);
@@ -332,12 +333,16 @@ export class ClientHelper {
     getTeamRoles?: () => Promise<TeamRoles>
   ): Promise<MessageChat> {
     if (getTeamRoles === undefined || data.author === undefined) return this.createMessage(data, channel);
-    const [hostId, moderatorIds] = await getTeamRoles();
-    const memberType =
-      data.author.id === hostId ? 'host' : moderatorIds.includes(data.author.id) ? 'moderator' : 'member';
+    const memberType = getTeamMemberType(data.author.id, await getTeamRoles());
     const user = await this.createUser(channel, data.author, memberType);
     return this.createMessage(data, channel, user);
   }
+}
+
+function getTeamMemberType(userId: string, [hostId, moderatorIds]: TeamRoles): NormalMemberType {
+  if (userId === hostId) return 'host';
+  if (moderatorIds.includes(userId)) return 'moderator';
+  return 'member';
 }
 
 function firstById(members: readonly Member[]): Map<string, Member> {

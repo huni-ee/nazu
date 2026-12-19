@@ -30,11 +30,10 @@ function parseVersion(version: string): [number, number, number] | null {
   return [Number(match[1]), Number(match[2]), Number(match[3])];
 }
 
-function isNewer(latest: string, current: string): boolean {
+function isNewer(latest: string, current: [number, number, number]): boolean {
   const a = parseVersion(latest);
-  const b = parseVersion(current);
-  if (a === null || b === null) return false;
-  return (a[0] - b[0] || a[1] - b[1] || a[2] - b[2]) > 0;
+  if (a === null) return false;
+  return (a[0] - current[0] || a[1] - current[1] || a[2] - current[2]) > 0;
 }
 
 /**
@@ -81,9 +80,11 @@ export function checkForUpdate(): void {
   void (async () => {
     try {
       const current = readCurrentVersion();
-      if (current === null || parseVersion(current) === null) return;
+      if (current === null) return;
+      const currentVersion = parseVersion(current);
+      if (currentVersion === null) return;
       const latest = await fetchLatestVersion();
-      if (latest === null || !isNewer(latest, current)) return;
+      if (latest === null || !isNewer(latest, currentVersion)) return;
       console.log(formatNotice(current, latest));
     } catch {
       // 업데이트 확인은 봇 실행에 꼭 필요하지 않으니 네트워크 오류 등은 무시한다.

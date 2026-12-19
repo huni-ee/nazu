@@ -6,6 +6,7 @@
    */
 
   import Avatar from './Avatar.svelte';
+  import CopyIcon from '../friends/CopyIcon.svelte';
   import Icon from '../Icon.svelte';
   import { safeImageUrl } from '../../utils/profile.js';
 
@@ -63,10 +64,7 @@
                 isProfile ? '오픈프로필 링크를 복사했습니다.' : '오픈채팅 링크를 복사했습니다.'
               )}
           >
-            <span class="copy-feedback-icons" aria-hidden="true">
-              <Icon name="copy" className="copy-feedback-copy" />
-              <Icon name="check" className="copy-feedback-check" />
-            </span>
+            <CopyIcon />
           </button>
         </div>
       {/if}

@@ -6,6 +6,7 @@
    */
 
   import { onDestroy } from 'svelte';
+  import { isLongId } from '../../../util/id.js';
   import { api } from '../utils/api.js';
   import Icon from './Icon.svelte';
 
@@ -55,10 +56,6 @@
   }
   onDestroy(cancel);
 
-  function validId(value) {
-    return /^[1-9]\d{0,18}$/.test(value) && BigInt(value) <= 9223372036854775807n;
-  }
-
   function fail(field, message) {
     invalid = field;
     isError = true;
@@ -73,13 +70,13 @@
     invalid = '';
     const room = channelId.trim();
     const thread = threadId.trim();
-    if (!validId(room)) return fail('channelId', '채팅방 ID를 올바르게 입력해 주세요.');
-    if (isSend && !text.trim()) return fail('text', '전송할 메세지를 입력해 주세요.');
-    if (isSend && thread && !validId(thread)) return fail('threadId', '스레드 ID를 올바르게 입력해 주세요.');
+    if (!isLongId(room)) return fail('channelId', '채팅방 ID를 올바르게 입력해 주세요.');
+    if (isSend && !text.trim()) return fail('text', '전송할 메시지를 입력해 주세요.');
+    if (isSend && thread && !isLongId(thread)) return fail('threadId', '스레드 ID를 올바르게 입력해 주세요.');
 
     const data = isSend ? { text, ...(thread ? { threadId: thread } : {}) } : {};
     busy = true;
-    status = isSend ? '메세지 전송 요청 중…' : '읽음 처리 요청 중…';
+    status = isSend ? '메시지 전송 요청 중…' : '읽음 처리 요청 중…';
     const requestVersion = ++version;
     const requestController = new AbortController();
     controller = requestController;
@@ -99,7 +96,7 @@
       if (requestVersion !== version) return;
       if (response.queued !== true || response.channelId !== room)
         throw new Error('요청 결과를 확인하지 못했습니다. 카카오톡에서 처리 여부를 확인해 주세요.');
-      status = isSend ? '메세지 전송을 요청했습니다.' : '읽음 처리를 요청했습니다.';
+      status = isSend ? '메시지 전송을 요청했습니다.' : '읽음 처리를 요청했습니다.';
       if (isSend) text = '';
     } catch (error) {
       if (requestVersion !== version || error.name === 'AbortError') return;
@@ -153,13 +150,13 @@
           </div>
           {#if isSend}
             <div class="home-tool-field">
-              <label for={`${prefix}-text`}>메세지</label>
+              <label for={`${prefix}-text`}>메시지</label>
               <textarea
                 class="home-tool-input home-message-input"
                 id={`${prefix}-text`}
                 name="text"
                 bind:value={text}
-                placeholder="메세지 입력"
+                placeholder="메시지 입력"
                 rows="3"
                 aria-describedby={`${prefix}-status`}
                 aria-invalid={invalid === 'text'}

@@ -5,10 +5,10 @@
  */
 
 import { api, getActiveConnectionId } from '../utils/api.js';
-import { copyText } from '../utils/copy-field.js';
+import { copyText } from '../utils/clipboard.js';
 import { profile } from '../utils/profile.js';
 import { createHomeController } from '../utils/home.js';
-import { createThemeSettings } from '../utils/settings.js';
+import { createThemeSettings } from '../utils/theme-settings.js';
 import { normalizeId, normalizeSelfProfile } from './data.js';
 import { arrangeMasonryCards } from '../utils/masonry.js';
 import { ui } from './ui.js';

@@ -145,7 +145,7 @@ export type SelfProfile = {
    */
   readonly nickname: string;
   /**
-   * 상태 메세지
+   * 상태 메시지
    */
   readonly statusMessage: string;
   /**

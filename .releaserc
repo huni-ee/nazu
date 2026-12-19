@@ -1,0 +1,46 @@
+{
+  "branches": [
+    "main",
+    {
+      "name": "dev",
+      "prerelease": true
+    }
+  ],
+  "plugins": [
+    [
+      "@semantic-release/commit-analyzer",
+      {
+        "preset": "conventionalcommits"
+      }
+    ],
+    [
+      "@semantic-release/release-notes-generator",
+      {
+        "preset": "conventionalcommits"
+      }
+    ],
+    [
+      "@semantic-release/changelog",
+      {
+        "changelogTitle": "# Changelog"
+      }
+    ],
+    [
+      "@semantic-release/npm",
+      {
+        "tarballDir": "artifacts"
+      }
+    ],
+    "@semantic-release/git",
+    [
+      "@semantic-release/github",
+      {
+        "assets": ["artifacts/*.tgz"],
+        "releaseBodyTemplate": "<%= nextRelease.notes %>\n\n---\n\nnpm: https://www.npmjs.com/package/@huni_ee/nazu/v/<%= nextRelease.version %>\n\n```sh\nnpm install @huni_ee/nazu@<%= nextRelease.version %>\n```\n",
+        "successCommentCondition": false,
+        "failCommentCondition": false,
+        "releasedLabels": false
+      }
+    ]
+  ]
+}

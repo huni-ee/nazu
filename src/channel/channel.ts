@@ -96,9 +96,9 @@ export class Channel {
   }
 
   /**
-   * 채팅방에 메세지를 보냅니다.
+   * 채팅방에 메시지를 보냅니다.
    *
-   * @param message 보낼 메세지
+   * @param message 보낼 메시지
    * @param threadId 스레드에 보낼 때 스레드 ID
    */
   async send(message: string, threadId?: string | null): Promise<void> {
@@ -128,23 +128,23 @@ export class Channel {
   }
 
   /**
-   * 채팅방을 읽음 처리합니다.
+   * 채팅방 읽음 처리
    */
   async read(): Promise<void> {
     await this.grpc.markRead(this.id);
   }
 
   /**
-   * 채팅방에 입장합니다.
+   * 채팅방 입장
    */
   async enter(): Promise<void> {
     await this.grpc.enterChannel(this.id);
   }
 
   /**
-   * 로그 ID로 메세지를 조회합니다.
+   * 로그 ID로 메시지 조회
    *
-   * @param logId 메세지 로그 ID
+   * @param logId 메시지 로그 ID
    * @throws 클라이언트와 연결되지 않은 채팅방 객체에서 호출할 때
    */
   getChat(logId: string): Promise<MessageChat> {
@@ -153,9 +153,9 @@ export class Channel {
   }
 
   /**
-   * 여러 로그 ID로 메세지를 한꺼번에 조회합니다.
+   * 여러 로그 ID로 메시지 일괄 조회
    *
-   * @param logIds 메세지 로그 ID 목록
+   * @param logIds 메시지 로그 ID 목록
    * @throws 클라이언트와 연결되지 않은 채팅방 객체에서 호출할 때
    */
   getChats(logIds: string[]): Promise<MessageChat[]> {
@@ -164,9 +164,9 @@ export class Channel {
   }
 
   /**
-   * 최근 메세지를 조회합니다. 메세지가 없으면 빈 배열을 돌려줍니다.
+   * 최근 메시지를 조회합니다. 메시지가 없으면 빈 배열을 돌려줍니다.
    *
-   * @param count 조회할 메세지 수. 소수점 아래는 버립니다.
+   * @param count 조회할 메시지 수. 소수점 아래는 버립니다.
    * @throws `count`가 유한한 수가 아니거나 소수점 아래를 버린 값이 1보다 작을 때
    */
   async getRecentChats(count = 1): Promise<MessageChat[]> {
@@ -376,9 +376,13 @@ export class Channel {
 
     if (this.isNormalChannel()) {
       const bots = await store.getBotRows(botIds);
+      const botsById = new Map<string, (typeof bots)[number]>();
+      for (const bot of bots) {
+        if (!botsById.has(bot.id)) botsById.set(bot.id, bot);
+      }
       const users: BotUser[] = [];
       for (const botId of botIds) {
-        const bot = bots.find((item) => item.id === botId);
+        const bot = botsById.get(botId);
         if (bot !== undefined) users.push(new BotUser(botId, bot.name, bot.profileImageUrl));
       }
       return users;

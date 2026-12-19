@@ -54,12 +54,4 @@ export class NormalUser extends User {
   override isNormalUser(): this is NormalUser {
     return true;
   }
-
-  override isHost(): boolean {
-    return this.memberType === 'host';
-  }
-
-  override isModerator(): boolean {
-    return this.memberType === 'moderator';
-  }
 }

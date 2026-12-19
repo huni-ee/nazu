@@ -59,7 +59,7 @@ export class Listeners {
   };
 
   /**
-   * 이벤트 리스너를 등록한다.
+   * 이벤트 리스너 등록
    */
   on<Name extends ListenerName>(event: Name, listener: ClientListenerMap[Name]): void {
     this.list(event).push(listener);

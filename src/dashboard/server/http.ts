@@ -10,7 +10,7 @@ import { isRecord } from './validation.js';
 const maxBodyBytes = 4096;
 
 /**
- * 응답 상태 코드와 화면에 보여 줄 메세지를 담은 오류
+ * 응답 상태 코드와 화면에 보여 줄 메시지를 담은 오류
  */
 export class HttpError extends Error {
   constructor(

@@ -8,7 +8,7 @@ import { randomBytes } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { lookup } from 'mime-types';
 import type { MediaUploadStream } from '../../../grpc/arisa-grpc.js';
-import { isLongId } from '../../../utils/id/index.js';
+import { isLongId } from '../../../util/id.js';
 import { HttpError, readJsonBody, requireDashboardHeader, sendJson } from '../http.js';
 import type { DashboardClient, RouteContext } from '../types.js';
 import { hasControlCharacter } from '../validation.js';

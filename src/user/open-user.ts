@@ -74,14 +74,6 @@ export class OpenUser extends User {
   override isOpenUser(): this is OpenUser {
     return true;
   }
-
-  override isHost(): boolean {
-    return this.memberType === 'host';
-  }
-
-  override isModerator(): boolean {
-    return this.memberType === 'moderator';
-  }
 }
 
 function toProfileType(profileType: ProfileType): OpenProfileType {

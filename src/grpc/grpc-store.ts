@@ -7,8 +7,8 @@
 import { MessageScope } from './generated/arisa.pb.js';
 import type { ArisaGrpc } from './arisa-grpc.js';
 import type { NormalChannelType, OpenChannelInfo, OpenChannelType } from '../types/channel.js';
-import { isLongId } from '../utils/id/index.js';
-import { JsonUtil } from '../utils/json/index.js';
+import { isLongId } from '../util/id.js';
+import { JsonUtil } from '../util/json-util.js';
 import type {
   LeaveInfo,
   LogDirection,
@@ -90,7 +90,7 @@ export class GrpcStore implements Store {
       [channelId, logId]
     );
     const row = rows[0];
-    if (row === undefined) throw new Error('메세지를 찾을 수 없습니다.');
+    if (row === undefined) throw new Error('메시지를 찾을 수 없습니다.');
 
     const userId = String(row.sender_id);
     const detail =

@@ -47,6 +47,13 @@ export function birthdayFriendEntries(friendsById: Map<string, Friend>, today = 
   return entries;
 }
 
+async function fetchSelfProfile() {
+  const result = await api<SelfProfile>('/me/profile');
+  state.me = normalizeSelfProfile(result);
+  state.meLoaded = true;
+  return result;
+}
+
 export async function loadMe() {
   if (state.meLoading) {
     state.meReloadPending = true;
@@ -56,9 +63,7 @@ export async function loadMe() {
   state.meError = '';
   render();
   try {
-    const result = await api<SelfProfile>('/me/profile');
-    state.me = normalizeSelfProfile(result);
-    state.meLoaded = true;
+    await fetchSelfProfile();
   } catch (error) {
     state.meError = errorMessageOf(error);
   } finally {
@@ -80,10 +85,7 @@ export async function loadSelfProfile() {
   state.selfPosts.clear();
   if (state.tab === 'friends' && state.selectedSelf) renderDetail();
   try {
-    const result = await api<SelfProfile>('/me/profile');
-    state.me = normalizeSelfProfile(result);
-    state.meLoaded = true;
-    state.selfProfile = result;
+    state.selfProfile = await fetchSelfProfile();
     if (state.tab === 'friends') renderList();
   } catch (error) {
     state.selfProfileError = errorMessageOf(error);

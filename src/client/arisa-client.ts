@@ -6,7 +6,7 @@
 
 import { getSelfProfile, initAuth } from '../api/auth.js';
 import type { Channel } from '../channel/channel.js';
-import { initDatabase } from '../utils/database/index.js';
+import { initDatabase } from '../util/database.js';
 import type { DashboardServer } from '../dashboard/server/index.js';
 import { ArisaGrpc } from '../grpc/arisa-grpc.js';
 import type { Event } from '../grpc/generated/arisa.pb.js';
@@ -21,7 +21,7 @@ import { EventHandler } from './event-handler.js';
 import { Listeners, type ClientListenerMap } from './listeners.js';
 import { OpenProfileWatcher } from './open-profile-watcher.js';
 import { checkForUpdate } from './update-check.js';
-import { isLongId } from '../utils/id/index.js';
+import { isLongId } from '../util/id.js';
 import { KakaoLink, type KakaoLinkOptions } from '../kakaolink/index.js';
 
 function validateUserId(value: unknown): asserts value is string {
@@ -157,7 +157,7 @@ export class ArisaClient {
   }
 
   /**
-   * 채팅방 ID로 채팅방을 조회합니다.
+   * ID로 채팅방 조회
    *
    * @param channelId 채팅방 ID
    */
@@ -166,7 +166,7 @@ export class ArisaClient {
   }
 
   /**
-   * 유저 ID로 저장된 일반 채팅 또는 오픈채팅 유저를 조회합니다.
+   * ID로 일반 채팅 또는 오픈채팅 유저 조회
    * 오픈채팅 유저는 저장된 채팅방을 찾아 프로필과 역할까지 조회합니다.
    *
    * @param userId 유저 ID. 큰 정수가 정확하도록 문자열로 넘깁니다.
@@ -178,7 +178,7 @@ export class ArisaClient {
   }
 
   /**
-   * 유저 ID 목록으로 유저를 한꺼번에 조회합니다.
+   * 여러 유저를 ID로 일괄 조회
    * 같은 ID는 한 번만 조회하고, 결과는 입력과 같은 순서와 중복 위치로 돌려줍니다.
    *
    * @param userIds 유저 ID 목록. 큰 정수는 문자열로 넘깁니다.

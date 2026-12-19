@@ -114,27 +114,6 @@ function restoreSession() {
   sessionRevision = savedRevision(saved);
   const session = normalizeSession(saved);
 
-  if (typeof location !== 'undefined') {
-    const url = new URL(location.href);
-    const query = url.searchParams;
-    const legacyKeys = ['connection', 'view', 'settings', 'role'];
-    if (legacyKeys.some((key) => query.has(key))) {
-      // 이전 버전의 URL을 한 번만 읽고, 주소에서는 대시보드 상태를 제거한다.
-      if (query.has('connection')) session.connectionId = query.get('connection') || '';
-      const view = query.get('view');
-      if (view && tabs.includes(view)) session.tab = view;
-      if (query.has('role')) session.roleView = query.get('role') === 'ban' ? 'ban' : 'admin';
-      for (const key of legacyKeys) query.delete(key);
-      saveSession(session);
-      try {
-        const history = browserHistory();
-        history?.replaceState(history.state, '', url.href);
-      } catch {
-        // 주소를 정리할 수 없는 환경에서도 저장된 계정으로 대시보드를 실행한다.
-      }
-    }
-  }
-
   const lastConnection = rememberedConnection();
   if (!session.connectionId && lastConnection) {
     // 새 탭의 초기 계정만 복원하고, 이후에는 탭마다 선택을 유지한다.

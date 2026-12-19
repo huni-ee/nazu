@@ -34,9 +34,9 @@
         },
         {
           key: 'message',
-          label: '메세지 조회',
+          label: '메시지 조회',
           icon: 'message-search',
-          description: '채팅방 ID와 메세지 ID로 메세지를 확인합니다.'
+          description: '채팅방 ID와 메시지 ID로 메시지를 확인합니다.'
         }
       ]
     },
@@ -54,13 +54,13 @@
           key: 'read',
           label: '읽음 처리',
           icon: 'check',
-          description: '채팅방 ID로 메세지를 읽음 처리합니다.'
+          description: '채팅방 ID로 메시지를 읽음 처리합니다.'
         },
         {
           key: 'send',
-          label: '메세지 전송',
+          label: '메시지 전송',
           icon: 'send',
-          description: '채팅방이나 스레드에 메세지를 보냅니다.'
+          description: '채팅방이나 스레드에 메시지를 보냅니다.'
         },
         {
           key: 'media',
@@ -78,7 +78,7 @@
           key: 'decrypt',
           label: '복호화',
           icon: 'decrypt',
-          description: '메세지를 복호화합니다.'
+          description: '메시지를 복호화합니다.'
         },
         {
           key: 'query',
@@ -192,8 +192,8 @@
 <div class="home-content">
   <header class="home-intro">
     <div class="home-intro-copy">
-      <h1 class="home-title">Arisa Dashboard</h1>
-      <p class="home-description">연결된 계정의 정보를 확인하고 도구를 사용하세요.</p>
+      <h1 class="home-title">Nazu Dashboard</h1>
+      <p class="home-description">Arisa 기반 카카오톡 봇 Node.js 라이브러리</p>
     </div>
     <section class="home-connection" data-state={displayState} aria-label="Arisa 연결 확인" aria-busy={busy}>
       <div class="home-connection-header">

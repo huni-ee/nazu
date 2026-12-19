@@ -7,7 +7,7 @@
 
   import Icon from '../Icon.svelte';
   import CopyIcon from './CopyIcon.svelte';
-  import { copyText } from '../../utils/copy-field.js';
+  import { copyText } from '../../utils/clipboard.js';
 
   export let label;
   export let value = '';

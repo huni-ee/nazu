@@ -8,17 +8,17 @@ import type { ChannelRaw } from './channel.js';
 import type { UserRaw } from './user.js';
 
 /**
- * 메세지가 속한 범위
+ * 메시지가 속한 범위
  */
 export type MessageScopeName = 'unknown' | 'channel' | 'thread' | 'all';
 
 /**
- * 메세지 첨부 데이터. 키는 카카오톡이 보낸 원본 그대로이며, 아래에 없는 키가 더 있을 수 있습니다.
- * 메세지 종류별 첨부 데이터는 이 타입을 확장합니다.
+ * 메시지 첨부 데이터. 키는 카카오톡이 보낸 원본 그대로이며, 아래에 없는 키가 더 있을 수 있습니다.
+ * 메시지 종류별 첨부 데이터는 이 타입을 확장합니다.
  */
 export interface Attachment extends Record<string, unknown> {
   /**
-   * 외치기 메세지 여부
+   * 외치기 메시지 여부
    */
   readonly shout?: boolean;
   /**
@@ -30,7 +30,7 @@ export interface Attachment extends Record<string, unknown> {
      */
     readonly user_id: string;
     /**
-     * 이 유저가 메세지의 몇 번째 멘션인지 담은 목록. 1부터 셉니다.
+     * 이 유저가 메시지의 몇 번째 멘션인지 담은 목록. 1부터 셉니다.
      */
     readonly at: number[];
     /**
@@ -48,13 +48,13 @@ export interface Attachment extends Record<string, unknown> {
     readonly at: number;
   };
   /**
-   * 메세지에 들어 있는 URL 목록
+   * 메시지에 들어 있는 URL 목록
    */
   readonly urls?: string[];
 }
 
 /**
- * 메세지 수정 기록 한 건
+ * 메시지 수정 기록 한 건
  */
 export interface MessageRevisionRaw {
   /**
@@ -62,17 +62,17 @@ export interface MessageRevisionRaw {
    */
   readonly revision: number;
   /**
-   * 이 수정의 메세지 내용
+   * 이 수정의 메시지 내용
    */
   readonly message: string;
 }
 
 /**
- * 메세지 원본 데이터
+ * 메시지 원본 데이터
  */
 export interface MessageChatRaw {
   /**
-   * 메세지 로그 ID
+   * 메시지 로그 ID
    */
   readonly logId: string;
   /**
@@ -80,15 +80,15 @@ export interface MessageChatRaw {
    */
   readonly threadId: string | null;
   /**
-   * 원본 메세지 타입 번호
+   * 원본 메시지 타입 번호
    */
   readonly type: number;
   /**
-   * 메세지가 속한 범위
+   * 메시지가 속한 범위
    */
   readonly scope: MessageScopeName;
   /**
-   * 메세지 내용
+   * 메시지 내용
    */
   readonly message: string;
   /**
@@ -104,13 +104,13 @@ export interface MessageChatRaw {
    */
   readonly user: UserRaw | null;
   /**
-   * 메세지가 온 채팅방
+   * 메시지가 온 채팅방
    */
   readonly channel: ChannelRaw;
 }
 
 /**
- * 멘션이 있는 메세지의 첨부 데이터
+ * 멘션이 있는 메시지의 첨부 데이터
  */
 export interface MentionAttachment extends Attachment {
   /**
@@ -122,7 +122,7 @@ export interface MentionAttachment extends Attachment {
      */
     readonly user_id: string;
     /**
-     * 이 유저가 메세지의 몇 번째 멘션인지 담은 목록. 1부터 셉니다.
+     * 이 유저가 메시지의 몇 번째 멘션인지 담은 목록. 1부터 셉니다.
      */
     readonly at: number[];
     /**
@@ -142,7 +142,7 @@ export interface MentionAttachment extends Attachment {
 }
 
 /**
- * 사진 메세지의 첨부 데이터
+ * 사진 메시지의 첨부 데이터
  */
 export interface PhotoAttachment extends Attachment {
   readonly cmt?: string;
@@ -178,7 +178,7 @@ export interface PhotoAttachment extends Attachment {
 }
 
 /**
- * 동영상 메세지의 첨부 데이터
+ * 동영상 메시지의 첨부 데이터
  */
 export interface VideoAttachment extends Attachment {
   readonly cmt?: string;
@@ -209,7 +209,7 @@ export interface VideoAttachment extends Attachment {
 }
 
 /**
- * 음성 메세지의 첨부 데이터
+ * 음성 메시지의 첨부 데이터
  */
 export interface AudioAttachment extends Attachment {
   readonly d: number;
@@ -223,7 +223,7 @@ export interface AudioAttachment extends Attachment {
 }
 
 /**
- * 이모티콘 메세지의 첨부 데이터
+ * 이모티콘 메시지의 첨부 데이터
  */
 export interface EmoticonAttachment extends Attachment {
   /**
@@ -249,11 +249,11 @@ export interface EmoticonAttachment extends Attachment {
 }
 
 /**
- * 미니 이모티콘이 들어 있는 메세지의 첨부 데이터
+ * 미니 이모티콘이 들어 있는 메시지의 첨부 데이터
  */
 export interface MiniEmoticonAttachment {
   /**
-   * 메세지 안의 미니 이모티콘 목록
+   * 메시지 안의 미니 이모티콘 목록
    */
   readonly items: {
     readonly at: number[];
@@ -265,7 +265,7 @@ export interface MiniEmoticonAttachment {
 }
 
 /**
- * 지도 메세지의 첨부 데이터
+ * 지도 메시지의 첨부 데이터
  */
 export interface MapAttachment {
   /**
@@ -291,7 +291,7 @@ export interface MapAttachment {
 }
 
 /**
- * 프로필 공유 메세지의 첨부 데이터
+ * 프로필 공유 메시지의 첨부 데이터
  */
 export interface ProfileAttachment extends Attachment {
   readonly accessPermit: string;
@@ -308,7 +308,7 @@ export interface ProfileAttachment extends Attachment {
    */
   readonly profileImageUrl: string;
   /**
-   * 상태 메세지
+   * 상태 메시지
    */
   readonly statusMessage?: string;
   /**
@@ -318,7 +318,7 @@ export interface ProfileAttachment extends Attachment {
 }
 
 /**
- * 파일 메세지의 첨부 데이터
+ * 파일 메시지의 첨부 데이터
  */
 export interface FileAttachment extends Attachment {
   readonly cs: string;
@@ -340,7 +340,7 @@ export interface FileAttachment extends Attachment {
 }
 
 /**
- * 여러 장의 사진을 묶은 메세지의 첨부 데이터
+ * 여러 장의 사진을 묶은 메시지의 첨부 데이터
  */
 export interface MultiPhotoAttachment extends Attachment {
   readonly cmtl: string[];
@@ -372,7 +372,7 @@ export interface MultiPhotoAttachment extends Attachment {
 }
 
 /**
- * 답장 메세지의 첨부 데이터. `src_`로 시작하는 키는 답장 대상 메세지의 정보
+ * 답장 메시지의 첨부 데이터. `src_`로 시작하는 키는 답장 대상 메시지의 정보
  */
 export interface ReplyAttachment extends Attachment {
   readonly attach_only?: boolean;
@@ -383,23 +383,23 @@ export interface ReplyAttachment extends Attachment {
   readonly attach_type?: number;
   readonly src_linkId: string;
   /**
-   * 답장 대상 메세지의 로그 ID. `getSource()`가 이 값으로 메세지를 찾습니다.
+   * 답장 대상 메시지의 로그 ID. `getSource()`가 이 값으로 메시지를 찾습니다.
    */
   readonly src_logId: string;
   /**
-   * 답장 대상 메세지 내용
+   * 답장 대상 메시지 내용
    */
   readonly src_message: string;
   /**
-   * 답장 대상 메세지 타입 번호
+   * 답장 대상 메시지 타입 번호
    */
   readonly src_type: number;
   /**
-   * 답장 대상 메세지를 보낸 유저 ID
+   * 답장 대상 메시지를 보낸 유저 ID
    */
   readonly src_userId: string;
   /**
-   * 답장 대상 메세지에서 멘션된 유저 ID 목록. 원본 멘션 객체의 `user_id`만 중복 없이 모았습니다.
+   * 답장 대상 메시지에서 멘션된 유저 ID 목록. 원본 멘션 객체의 `user_id`만 중복 없이 모았습니다.
    */
   readonly src_mentions?: string[];
 }

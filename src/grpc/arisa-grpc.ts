@@ -35,7 +35,7 @@ import {
   type SendMediaByChunkRequest
 } from './generated/arisa.pb.js';
 import type { MediaFile, MediaMode as MediaModeName } from '../types/channel.js';
-import { JsonUtil } from '../utils/json/index.js';
+import { JsonUtil } from '../util/json-util.js';
 
 type RawQueryParam = string | number | boolean | null;
 
@@ -86,7 +86,7 @@ export class ArisaGrpc {
   }
 
   /**
-   * 서버 이벤트 스트림을 구독한다.
+   * 서버 이벤트 스트림 구독
    */
   subscribeEvents(): ClientReadableStream<Event> {
     const method = ArisaService.subscribeEvents;
@@ -100,7 +100,7 @@ export class ArisaGrpc {
   }
 
   /**
-   * 채팅방에 메세지를 보낸다.
+   * 채팅방에 메시지를 보낸다.
    */
   async reply(channelId: string, message: string, threadId?: string | null): Promise<void> {
     const request: ReplyRequest = { channelId, message };
@@ -112,7 +112,7 @@ export class ArisaGrpc {
   }
 
   /**
-   * 채팅방을 읽음 처리한다.
+   * 채팅방 읽음 처리
    */
   async markRead(channelId: string): Promise<void> {
     const request: MarkReadRequest = { channelId };
@@ -120,7 +120,7 @@ export class ArisaGrpc {
   }
 
   /**
-   * 채팅방에 입장한다.
+   * 채팅방 입장
    */
   async enterChannel(channelId: string): Promise<void> {
     const request: EnterChannelRequest = { channelId };
@@ -260,7 +260,7 @@ export class ArisaGrpc {
   }
 
   /**
-   * 메세지 하나를 가져온다.
+   * 메시지 하나를 가져온다.
    */
   getMessage(channelId: string, logId: string): Promise<Event> {
     const request: GetMessageRequest = { channelId, messageId: logId };
@@ -268,7 +268,7 @@ export class ArisaGrpc {
   }
 
   /**
-   * 여러 메세지를 가져온다.
+   * 여러 메시지를 가져온다.
    */
   async getMessages(channelId: string, logIds: string[]): Promise<Event[]> {
     const request: GetMessagesRequest = { channelId, messageIds: logIds };
@@ -292,7 +292,7 @@ export class ArisaGrpc {
   }
 
   /**
-   * 암호화된 값을 복호화한다.
+   * 암호화된 값 복호화
    */
   async decrypt(ciphertext: string, enc: number, userId?: string | null): Promise<string> {
     const request: DecryptRequest = { ciphertext, enc };
@@ -301,7 +301,7 @@ export class ArisaGrpc {
   }
 
   /**
-   * Arisa 서버에서 SQL을 실행한다.
+   * Arisa 서버에서 SQL 실행
    */
   async rawQuery(
     sql: string,
@@ -341,7 +341,7 @@ export class ArisaGrpc {
   }
 
   /**
-   * gRPC 연결을 종료한다.
+   * gRPC 연결 종료
    */
   close(): void {
     if (this.closed) return;

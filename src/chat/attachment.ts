@@ -5,7 +5,7 @@
  */
 
 import type { Attachment, MapAttachment } from '../types/chat.js';
-import { JsonUtil } from '../utils/json/index.js';
+import { JsonUtil } from '../util/json-util.js';
 
 /**
  * 첨부 데이터의 ID를 문자열로 바꾼다.

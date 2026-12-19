@@ -4,17 +4,17 @@
  * Copyright (c) huni-ee. Licensed under the Apache-2.0 License.
  */
 
-import { isLongId } from '../../../utils/id/index.js';
+import { isLongId } from '../../../util/id.js';
 import { HttpError, readJsonBody, requireDashboardHeader, sendJson } from '../http.js';
 import { roleIds, saveKnownNames } from '../role-store.js';
 import { dashboardSelfName, readDashboardRoomSelfProfile } from '../self-profile.js';
 import type { DashboardChannel, DashboardToolUser, RouteContext } from '../types.js';
 import { isSafeId, isSafeName, profileImageUrl } from '../validation.js';
 
-async function readDirectNames(
+async function readChannelMembers(
   channels: readonly DashboardChannel[],
-  names: Map<string, string>,
-  signal: AbortSignal
+  signal: AbortSignal,
+  read: (channel: DashboardChannel, members: Awaited<DashboardChannel['members']>) => void
 ): Promise<void> {
   let index = 0;
   await Promise.all(
@@ -25,17 +25,26 @@ async function readDirectNames(
         try {
           const members = await channel.members;
           signal.throwIfAborted();
-          const peer = members.find(
-            (member): member is DashboardToolUser & { readonly name: string } =>
-              !member.isMine() && isSafeName(member.name)
-          );
-          if (peer) names.set(channel.id, peer.name.trim());
+          read(channel, members);
         } catch {
-          // 한 채팅방의 멤버 조회가 실패해도 다른 채팅방 이름은 계속 조회한다.
+          // 한 채팅방의 조회가 실패해도 나머지 조회는 계속한다.
         }
       }
     })
   );
+}
+
+async function readDirectNames(
+  channels: readonly DashboardChannel[],
+  names: Map<string, string>,
+  signal: AbortSignal
+): Promise<void> {
+  await readChannelMembers(channels, signal, (channel, members) => {
+    const peer = members.find(
+      (member): member is DashboardToolUser & { readonly name: string } => !member.isMine() && isSafeName(member.name)
+    );
+    if (peer) names.set(channel.id, peer.name.trim());
+  });
 }
 
 async function readOpenDirectImages(
@@ -43,29 +52,16 @@ async function readOpenDirectImages(
   images: Map<string, string>,
   signal: AbortSignal
 ): Promise<void> {
-  let index = 0;
-  await Promise.all(
-    Array.from({ length: Math.min(4, channels.length) }, async () => {
-      while (!signal.aborted) {
-        const channel = channels[index++];
-        if (!channel) return;
-        try {
-          const members = await channel.members;
-          signal.throwIfAborted();
-          const peers = members.filter((member) => !member.isMine());
-          if (peers.length !== 1) continue;
-          const image = profileImageUrl(peers[0]?.profileImageUrl);
-          if (image) images.set(channel.id, image);
-        } catch {
-          // 상대 프로필을 가져오지 못한 채팅방은 기본 이미지를 쓴다.
-        }
-      }
-    })
-  );
+  await readChannelMembers(channels, signal, (channel, members) => {
+    const peers = members.filter((member) => !member.isMine());
+    if (peers.length !== 1) return;
+    const image = profileImageUrl(peers[0]?.profileImageUrl);
+    if (image) images.set(channel.id, image);
+  });
 }
 
 /**
- * 홈 도구의 메세지 전송과 읽음 처리 요청을 채팅방에 전달한다.
+ * 홈 도구의 메시지 전송과 읽음 처리 요청을 채팅방에 전달한다.
  */
 async function sendChannelAction(
   { request, response, client }: RouteContext,
@@ -77,7 +73,7 @@ async function sendChannelAction(
   const body = await readJsonBody(request, 1024 * 1024);
   const channel = await client.getChannel(channelId);
   if (action === 'messages') {
-    if (typeof body.text !== 'string' || !body.text.trim()) throw new HttpError(400, '전송할 메세지를 입력하세요.');
+    if (typeof body.text !== 'string' || !body.text.trim()) throw new HttpError(400, '전송할 메시지를 입력하세요.');
     if (body.threadId !== undefined && !isLongId(body.threadId))
       throw new HttpError(400, '스레드 ID가 올바르지 않습니다.');
     await channel.send(body.text, typeof body.threadId === 'string' ? body.threadId : undefined);
@@ -88,7 +84,7 @@ async function sendChannelAction(
 }
 
 /**
- * 채팅방 목록, 멤버 목록, 메세지 전송과 읽음 처리
+ * 채팅방 목록, 멤버 목록, 메시지 전송과 읽음 처리
  */
 export async function handleChannelRoute(context: RouteContext): Promise<boolean> {
   const { request, response, url, client } = context;

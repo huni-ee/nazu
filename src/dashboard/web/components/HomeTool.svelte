@@ -6,8 +6,9 @@
    */
 
   import { onDestroy } from 'svelte';
+  import { isLongId } from '../../../util/id.js';
   import { api } from '../utils/api.js';
-  import { copyText } from '../utils/copy-field.js';
+  import { copyText } from '../utils/clipboard.js';
   import Icon from './Icon.svelte';
   import CopyIcon from './friends/CopyIcon.svelte';
 
@@ -45,18 +46,18 @@
       { name: 'channelId', label: '채팅방 ID', numeric: true, max: 19, placeholder: '채팅방 ID 입력' },
       {
         name: 'messageId',
-        label: '메세지 ID',
+        label: '메시지 ID',
         search: true,
         numeric: true,
         max: 19,
-        placeholder: '메세지 ID 입력 (예: 123456789)',
+        placeholder: '메시지 ID 입력 (예: 123456789)',
         mode: 'single'
       },
       {
         name: 'messageIds',
-        label: '메세지 ID',
+        label: '메시지 ID',
         search: true,
-        placeholder: '메세지 ID 입력 (예: 123456789,987654321)',
+        placeholder: '메시지 ID 입력 (예: 123456789,987654321)',
         mode: 'multiple'
       }
     ],
@@ -123,8 +124,8 @@
         ? '카카오톡에서 채팅방 열기'
         : key === 'message'
           ? mode === 'multiple'
-            ? '여러 개 메세지 조회'
-            : '메세지 조회'
+            ? '메시지 여러 개 조회'
+            : '메시지 조회'
           : key === 'user'
             ? mode === 'multiple'
               ? '여러 명 조회'
@@ -148,7 +149,7 @@
       : key === 'decrypt'
         ? '복호화 결과'
         : key === 'message'
-          ? `메세지 ${result.messages.length}개`
+          ? `메시지 ${result.messages.length}개`
           : key === 'query'
             ? `${result.count ?? result.rows?.length ?? 0}행`
             : key === 'user' && Array.isArray(result.results)
@@ -203,8 +204,7 @@
   }
   function idValue(name, label) {
     const value = values[name].trim();
-    if (!/^[1-9]\d{0,18}$/.test(value) || BigInt(value) > 9223372036854775807n)
-      fail(name, `${label}를 올바르게 입력해 주세요.`);
+    if (!isLongId(value)) fail(name, `${label}를 올바르게 입력해 주세요.`);
     return value;
   }
   function idValues(name, label) {
@@ -214,8 +214,7 @@
       .filter(Boolean);
     if (!items.length) fail(name, `조회할 ${label}를 입력해 주세요.`);
     for (const [index, value] of items.entries())
-      if (!/^[1-9]\d{0,18}$/.test(value) || BigInt(value) > 9223372036854775807n)
-        fail(name, `${index + 1}번째 ${label}를 올바르게 입력해 주세요.`);
+      if (!isLongId(value)) fail(name, `${index + 1}번째 ${label}를 올바르게 입력해 주세요.`);
     return [...new Set(items)];
   }
   function post(path, data) {
@@ -239,7 +238,7 @@
     if (key === 'message')
       return post('/tools/messages', {
         channelId: idValue('channelId', '채팅방 ID'),
-        messageIds: mode === 'multiple' ? idValues('messageIds', '메세지 ID') : [idValue('messageId', '메세지 ID')]
+        messageIds: mode === 'multiple' ? idValues('messageIds', '메시지 ID') : [idValue('messageId', '메시지 ID')]
       });
     if (key === 'decrypt') {
       if (!values.ciphertext.trim()) fail('ciphertext', '복호화할 암호문을 입력해 주세요.');
@@ -352,7 +351,7 @@
       <p class="home-tool-description">{definition.description}</p>
     </header>
     {#if multi}
-      <div class="home-user-tabs" role="tablist" aria-label={key === 'user' ? '유저 조회 인원' : '메세지 조회 개수'}>
+      <div class="home-user-tabs" role="tablist" aria-label={key === 'user' ? '유저 조회 인원' : '메시지 조회 개수'}>
         {#each ['single', 'multiple'] as option}
           <button
             type="button"

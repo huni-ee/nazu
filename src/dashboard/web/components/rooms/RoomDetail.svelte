@@ -9,7 +9,7 @@
   import Avatar from './Avatar.svelte';
   import { channelAvatarFallback } from '../../constants/chat.js';
   import Icon from '../Icon.svelte';
-  import { copyText } from '../../utils/copy-field.js';
+  import { copyText } from '../../utils/clipboard.js';
   import { safeImageUrl } from '../../utils/profile.js';
   import RoleButton from './RoleButton.svelte';
   import OpenGroupDetail from './OpenGroupDetail.svelte';

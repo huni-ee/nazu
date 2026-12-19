@@ -47,7 +47,7 @@ export class EventHandler {
   ) {}
 
   /**
-   * 서버 이벤트를 알맞은 리스너에 전달한다.
+   * 서버 이벤트를 리스너에 전달
    */
   async handleEvent(event: Event): Promise<void> {
     if (event.value?.$case === 'message') {
@@ -72,15 +72,15 @@ export class EventHandler {
       if (!this.listeners.has('leave') && !this.listeners.has('feed')) return;
 
       const leftMember = feed.userLeft.leftMember;
-      if (leftMember === undefined) return;
-
       const channel = await this.helper.createChannel(feedEvent.channel);
 
-      let leaveInfo: { silent: boolean; kicked: boolean };
-      try {
-        leaveInfo = await this.store.getLeaveInfo(channel.id, leftMember.id);
-      } catch {
-        leaveInfo = { silent: false, kicked: false };
+      let leaveInfo = { silent: false, kicked: false };
+      if (leftMember !== undefined) {
+        try {
+          leaveInfo = await this.store.getLeaveInfo(channel.id, leftMember.id);
+        } catch {
+          // 조회 실패 시 기본값 유지
+        }
       }
 
       const chat = new LeaveFeedChat(leaveInfo.silent, leaveInfo.kicked, leftMember);
@@ -93,8 +93,6 @@ export class EventHandler {
       if (!this.listeners.has('kick') && !this.listeners.has('feed')) return;
 
       const kicked = feed.userKicked;
-      if (kicked.kickedUser === undefined) return;
-
       const channel = await this.helper.createChannel(feedEvent.channel);
       const kickedBy = await this.helper.createUser(channel, kicked.kickedBy);
       const chat = new KickFeedChat(kickedBy, kicked.kickedUser);
@@ -108,7 +106,6 @@ export class EventHandler {
       if (!this.listeners.has('join') && !this.listeners.has('invite') && !this.listeners.has('feed')) return;
 
       const joinedUser = feed.userJoined.joinedUsers[0];
-      if (joinedUser === undefined) return;
 
       const channel = await this.helper.createChannel(feedEvent.channel);
 
@@ -123,6 +120,7 @@ export class EventHandler {
 
       if (!channel.isNormalChannel()) return;
       if (!this.listeners.has('invite') && !this.listeners.has('feed')) return;
+      if (joinedUser === undefined) return;
 
       const invitedBy = await this.helper.createUser(channel, feedEvent.author);
       const chat = await InviteFeedChat.from(invitedBy, feed.userJoined.joinedUsers, (userIds) =>
@@ -249,7 +247,7 @@ export class EventHandler {
   }
 
   /**
-   * 메세지 이벤트를 전달한다.
+   * 메시지 이벤트를 전달한다.
    */
   private async handleMessage(message: MessageEvent): Promise<void> {
     if (!this.listeners.has('message') || message.channel === undefined) return;

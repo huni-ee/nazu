@@ -16,7 +16,7 @@ import { wrapper } from 'axios-cookiejar-support';
 import { Mutex } from 'async-mutex';
 import { CookieJar } from 'tough-cookie';
 
-const KAKAOTALK_VERSION = '26.10.1';
+const KAKAOTALK_VERSION = '26.11.0';
 const ANDROID_SDK_VER = 34;
 const ANDROID_WEBVIEW_UA =
   'Mozilla/5.0 (Linux; Android 14; SM-S908N Build/UP1A.231005.007; wv) ' +
@@ -34,22 +34,22 @@ export class KakaoLinkException extends Error {
 }
 
 /**
- * 조건에 맞는 수신자를 찾지 못하면 발생합니다.
+ * 조건에 맞는 수신자가 없을 때 발생
  */
 export class KakaoLinkReceiverNotFoundException extends KakaoLinkException {}
 
 /**
- * 로그인에 실패했거나 `init()` 전에 보내면 발생합니다.
+ * 로그인 실패 또는 `init()` 전 전송 시 발생
  */
 export class KakaoLinkLoginException extends KakaoLinkException {}
 
 /**
- * 로그인 중 추가 인증을 처리하지 못하면 발생합니다.
+ * 로그인 중 추가 인증 실패
  */
 export class KakaoLink2FAException extends KakaoLinkException {}
 
 /**
- * 메세지 전송에 실패하면 발생합니다.
+ * 메시지 전송 실패
  */
 export class KakaoLinkSendException extends KakaoLinkException {}
 
@@ -88,12 +88,12 @@ export interface KakaoLinkSendOptions {
   receiverName: string;
 
   /**
-   * 메세지 템플릿 ID
+   * 메시지 템플릿 ID
    */
   templateId: number;
 
   /**
-   * 메세지 템플릿에 넣을 인자
+   * 메시지 템플릿에 넣을 인자
    * @defaultValue `{}`
    */
   templateArgs?: Record<string, unknown>;
@@ -135,7 +135,7 @@ interface ArisaAuthorizationSource {
 }
 
 /**
- * 카카오링크 메세지 템플릿을 친구나 채팅방에 보냅니다.
+ * 카카오링크 메시지 템플릿을 친구나 채팅방에 보냅니다.
  *
  * `client.kakaoLink()`로 만들고, `init()`이 끝난 뒤 `send()`로 보냅니다.
  *
@@ -164,7 +164,7 @@ export class KakaoLink {
   }
 
   /**
-   * 메세지 템플릿을 보냅니다. 조건에 맞는 수신자가 여럿이면 처음 찾은 수신자에게 보냅니다.
+   * 메시지 템플릿을 보냅니다. 조건에 맞는 수신자가 여럿이면 처음 찾은 수신자에게 보냅니다.
    *
    * @param options 수신자, 템플릿, 검색 조건
    * @throws {@link KakaoLinkLoginException} `init()` 전에 호출할 때

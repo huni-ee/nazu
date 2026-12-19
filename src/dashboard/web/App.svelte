@@ -136,8 +136,8 @@
         <div class="home-content">
           <header class="home-intro">
             <div class="home-intro-copy">
-              <h1 class="home-title">Arisa Dashboard</h1>
-              <p class="home-description">연결된 계정의 정보를 확인하고 도구를 사용하세요.</p>
+              <h1 class="home-title">Nazu Dashboard</h1>
+              <p class="home-description">Arisa 기반 카카오톡 봇 Node.js 라이브러리</p>
             </div>
             <section class="home-connection" data-state="checking" aria-label="Arisa 연결 확인" aria-busy="false">
               <div class="home-connection-header">

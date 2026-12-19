@@ -5,14 +5,14 @@
  */
 
 import { initSelfPostPage, initSelfPosts, initSelfProfile, saveAuthProfile } from '../../../api/index.js';
-import { isLongId } from '../../../utils/id/index.js';
+import { isLongId } from '../../../util/id.js';
 import { readCredential } from '../credential.js';
 import { HttpError, sendJson } from '../http.js';
 import { findPost, readPostCursor } from '../posts.js';
 import type { RouteContext } from '../types.js';
 
 /**
- * 카카오에서 내 프로필과 내 게시물을 조회한다.
+ * 카카오에서 내 프로필과 내 게시물 조회
  */
 export async function handleMeRoute({ request, response, url, client }: RouteContext): Promise<boolean> {
   const pathname = url.pathname;

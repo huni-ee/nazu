@@ -5,7 +5,7 @@
  */
 
 import type Database from 'better-sqlite3';
-import { getDatabase, initDatabase } from '../utils/database/index.js';
+import { getDatabase, initDatabase } from '../util/database.js';
 import type { Credential, KakaoAuthData, SelfProfileDetail } from './types.js';
 import type { SelfProfile } from '../types/user.js';
 import { initSelfProfile } from './self-profile.js';
@@ -25,7 +25,7 @@ export async function initAuth(credential: Credential): Promise<KakaoAuthData> {
 export function saveAuthProfile(
   credential: Credential,
   detail: SelfProfileDetail,
-  database: Database.Database = getDatabase() ?? initDatabase()
+  database: Database.Database = initDatabase()
 ): KakaoAuthData {
   const data: KakaoAuthData = {
     accessToken: credential.accessToken,
@@ -51,8 +51,7 @@ export function saveAuthProfile(
 /**
  * 계정 ID로 저장한 인증 정보와 프로필을 읽는다.
  */
-function readAuth(userId: string, database: Database.Database | null = getDatabase()): KakaoAuthData | null {
-  if (database === null) return null;
+function readAuth(userId: string, database: Database.Database): KakaoAuthData | null {
   const row = database
     .prepare<[string], { readonly data: string }>('SELECT data FROM account WHERE user_id = ?')
     .get(userId);

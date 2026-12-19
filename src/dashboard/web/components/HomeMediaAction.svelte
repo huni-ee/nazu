@@ -6,6 +6,7 @@
    */
 
   import { onDestroy } from 'svelte';
+  import { isLongId } from '../../../util/id.js';
   import { api, getActiveConnectionId } from '../utils/api.js';
   import { uploadMedia } from '../utils/media-upload.js';
   import Icon from './Icon.svelte';
@@ -115,8 +116,7 @@
     isError = false;
     invalid = '';
     const room = channelId.trim();
-    if (!/^[1-9]\d{0,18}$/.test(room) || BigInt(room) > 9223372036854775807n)
-      return fail('channelId', '채팅방 ID를 올바르게 입력해 주세요.');
+    if (!isLongId(room)) return fail('channelId', '채팅방 ID를 올바르게 입력해 주세요.');
     if (!files.length) return fail('files', '전송할 파일을 선택해 주세요.');
     if (files.some((file) => !extensions.includes(file.name.split('.').pop().toLowerCase())))
       return fail('files', '지원하는 파일 형식을 선택해 주세요.');
@@ -212,7 +212,7 @@
                 /> Multiple
               </label>
             </div>
-            <p>Multiple로 전송하는 오디오 파일은 음성 메세지로 전송되며, 파일당 최대 10MB입니다.</p>
+            <p>Multiple로 전송하는 오디오 파일은 음성 메시지로 전송되며, 파일당 최대 10MB입니다.</p>
           </fieldset>
           <div class="home-tool-field">
             <label for={`${prefix}-files`}>파일</label>

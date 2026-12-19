@@ -48,7 +48,7 @@ export interface MediaFile {
 export type MediaInput = string | Uint8Array | MediaFile;
 
 /**
- * 미디어 전송 방식. `single`은 파일을 한 개씩, `multiple`은 여러 장을 한 메세지로 보냅니다.
+ * 미디어 전송 방식. `single`은 파일을 한 개씩, `multiple`은 여러 장을 한 메시지로 보냅니다.
  */
 export type MediaMode = 'single' | 'multiple';
 

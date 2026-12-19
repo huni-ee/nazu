@@ -79,7 +79,7 @@ export interface KakaoAuthData {
 /**
  * JSON으로 변환하기 전의 Axios 응답
  */
-export type FriendRequestResult = AxiosResponse<string>;
+export type RequestResult = AxiosResponse<string>;
 
 /**
  * 친구 동기화 목록
@@ -149,11 +149,6 @@ export interface FriendsListData {
 // api/self-profile.ts
 
 /**
- * JSON으로 변환하기 전의 내 프로필 API Axios 응답
- */
-export type SelfRequestResult = AxiosResponse<string>;
-
-/**
  * 등록된 내 프로필 정보
  */
 export interface MainProfile {
@@ -168,7 +163,7 @@ export interface MainProfile {
   readonly nickname: string;
 
   /**
-   * 프로필 상태 메세지
+   * 프로필 상태 메시지
    */
   readonly statusMessage: string;
 
@@ -227,7 +222,7 @@ export interface SelfProfileDetail {
     readonly nickname: string;
 
     /**
-     * 프로필 상태 메세지
+     * 프로필 상태 메시지
      */
     readonly statusMessage: string;
 

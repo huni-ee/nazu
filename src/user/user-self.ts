@@ -113,12 +113,4 @@ export class UserSelf extends User {
   override isOpenUser(): this is UserSelf {
     return this.profileLinkId !== null;
   }
-
-  override isHost(): boolean {
-    return this.memberType === 'host';
-  }
-
-  override isModerator(): boolean {
-    return this.memberType === 'moderator';
-  }
 }

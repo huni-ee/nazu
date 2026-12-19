@@ -12,19 +12,18 @@ import type {
   FriendPostPageResponse,
   FriendPostsResponse,
   FriendProfileResponse,
-  FriendRequestResult,
+  RequestResult,
   FriendsCreatedAtResponse,
   FriendsListData,
   FriendsSyncResponse,
-  KakaoResponse,
   UpdatedProfileFriendsResponse
 } from './types.js';
-import { JsonUtil } from '../utils/json/index.js';
+import { getHeaders, getJson } from './request.js';
 
 /**
  * 친구 목록을 동기화한다.
  */
-function requestFriendsSync(credential: Credential, since: string | number = 0): Promise<FriendRequestResult> {
+function requestFriendsSync(credential: Credential, since: string | number = 0): Promise<RequestResult> {
   const headers = getHeaders(credential);
   if (String(since) === '0') headers['talk-priority-level'] = 'critical';
 
@@ -37,9 +36,9 @@ function requestFriendsSync(credential: Credential, since: string | number = 0):
 }
 
 /**
- * 친구 추가 시각을 조회한다.
+ * 친구 추가 시각 조회
  */
-function requestFriendsCreatedAt(credential: Credential): Promise<FriendRequestResult> {
+function requestFriendsCreatedAt(credential: Credential): Promise<RequestResult> {
   return axios.get<string>('https://katalk.kakao.com/android/friends/created-at', {
     headers: getHeaders(credential),
     responseType: 'text',
@@ -48,9 +47,9 @@ function requestFriendsCreatedAt(credential: Credential): Promise<FriendRequestR
 }
 
 /**
- * 생일 친구 목록을 조회한다.
+ * 생일 친구 목록 조회
  */
-function requestBirthdayFriends(credential: Credential): Promise<FriendRequestResult> {
+function requestBirthdayFriends(credential: Credential): Promise<RequestResult> {
   return axios.get<string>('https://katalk.kakao.com/android/account/settings/birthday_friends', {
     headers: getHeaders(credential),
     responseType: 'text',
@@ -59,9 +58,9 @@ function requestBirthdayFriends(credential: Credential): Promise<FriendRequestRe
 }
 
 /**
- * 프로필을 업데이트한 친구 목록을 조회한다.
+ * 프로필을 업데이트한 친구 목록 조회
  */
-function requestUpdatedProfileFriends(credential: Credential): Promise<FriendRequestResult> {
+function requestUpdatedProfileFriends(credential: Credential): Promise<RequestResult> {
   return axios.get<string>('https://talk-pilsner.kakao.com/talk/profile25/activity/list', {
     headers: getHeaders(credential),
     responseType: 'text',
@@ -70,13 +69,9 @@ function requestUpdatedProfileFriends(credential: Credential): Promise<FriendReq
 }
 
 /**
- * 접근 허가 정보로 친구 상세 프로필을 조회한다.
+ * 접근 허가 정보로 친구 상세 프로필 조회
  */
-function requestFriendProfile(
-  credential: Credential,
-  userId: string,
-  accessPermit: string
-): Promise<FriendRequestResult> {
+function requestFriendProfile(credential: Credential, userId: string, accessPermit: string): Promise<RequestResult> {
   return axios.get<string>('https://talk-pilsner.kakao.com/talk/profile25/other', {
     headers: getHeaders(credential),
     params: { userId, accessPermit },
@@ -86,9 +81,9 @@ function requestFriendProfile(
 }
 
 /**
- * 친구에 대해 내가 저장한 메모를 조회한다.
+ * 친구에 대해 내가 저장한 메모 조회
  */
-function requestFriendMemo(credential: Credential, userId: string): Promise<FriendRequestResult> {
+function requestFriendMemo(credential: Credential, userId: string): Promise<RequestResult> {
   return axios.get<string>(`https://talk-pilsner.kakao.com/talk/friends/memo/${encodeURIComponent(userId)}`, {
     headers: getHeaders(credential),
     responseType: 'text',
@@ -103,7 +98,7 @@ function requestFriendPosts(
   credential: Credential,
   userId: string,
   postIds: readonly string[]
-): Promise<FriendRequestResult> {
+): Promise<RequestResult> {
   return axios.get<string>('https://talk-pilsner.kakao.com/talk/profile25/post/view/other', {
     headers: getHeaders(credential),
     params: { userId, postIds: postIds.join(',') },
@@ -113,9 +108,9 @@ function requestFriendPosts(
 }
 
 /**
- * 친구 게시물 목록의 다음 페이지를 조회한다.
+ * 친구 게시물 목록의 다음 페이지 조회
  */
-function requestFriendPostPage(credential: Credential, userId: string, cursor: string): Promise<FriendRequestResult> {
+function requestFriendPostPage(credential: Credential, userId: string, cursor: string): Promise<RequestResult> {
   return axios.get<string>('https://talk-pilsner.kakao.com/talk/profile25/post/list/other', {
     headers: getHeaders(credential),
     params: { userId, cursor },
@@ -183,20 +178,4 @@ export async function initFriendPostPage(
   cursor: string
 ): Promise<FriendPostPageResponse> {
   return getJson<FriendPostPageResponse>(await requestFriendPostPage(credential, userId, cursor));
-}
-
-function getHeaders(credential: Credential): Record<string, string> {
-  return {
-    A: 'android/26.10.1/ko',
-    Authorization: `${credential.accessToken}-${credential.deviceUuid}`,
-    'User-Agent': 'KT/26.10.1 An/14 ko'
-  };
-}
-
-function getJson<T extends KakaoResponse>(response: FriendRequestResult): T {
-  const data = JsonUtil.parseLossless<T>(response.data);
-  if (data.status !== 0) {
-    throw new Error(`Kakao API error: ${data.status} body=${response.data}`);
-  }
-  return data;
 }

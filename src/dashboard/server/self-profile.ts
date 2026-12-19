@@ -6,7 +6,7 @@
 
 import type Database from 'better-sqlite3';
 import { getSelfProfile } from '../../api/auth.js';
-import { isLongId } from '../../utils/id/index.js';
+import { isLongId } from '../../util/id.js';
 import type { DashboardClient } from './types.js';
 import { isSafeId, isSafeName, profileImageUrl } from './validation.js';
 
@@ -34,7 +34,7 @@ export function readSelfProfile(userId: string | null, database: Database.Databa
 }
 
 /**
- * 채팅방에서 쓰는 내 프로필을 조회한다.
+ * 채팅방에서 쓰는 내 프로필 조회
  */
 export async function readDashboardRoomSelfProfile(
   client: DashboardClient,

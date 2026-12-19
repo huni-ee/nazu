@@ -32,6 +32,19 @@ function description(value: unknown): string | null {
 /**
  * 대시보드가 쓸 수 있게 `ArisaClient`의 조회 기능을 감싼다.
  */
+const ownOpenProfileRooms = `
+          FROM db1.chat_rooms AS room
+          JOIN db2.open_link AS link ON link.id = room.link_id
+          WHERE room.type = 'OD'
+            AND link.user_id = ?
+            AND link.type = 1
+            AND CASE WHEN json_valid(link.v) THEN json_type(link.v, '$.op') = 'object' ELSE 0 END
+            AND EXISTS (
+              SELECT 1 FROM db2.open_profile AS profile
+              WHERE profile.link_id = link.id AND profile.user_id = link.user_id
+            )
+`;
+
 export function createClientAdapter(bridge: DashboardBridge): DashboardClient {
   const initializedDatabases = new WeakSet<Database.Database>();
 
@@ -170,16 +183,7 @@ export function createClientAdapter(bridge: DashboardBridge): DashboardClient {
         `
           SELECT CAST(room.id AS TEXT) AS channel_id,
                  CAST(link.id AS TEXT) AS profile_id
-          FROM db1.chat_rooms AS room
-          JOIN db2.open_link AS link ON link.id = room.link_id
-          WHERE room.type = 'OD'
-            AND link.user_id = ?
-            AND link.type = 1
-            AND CASE WHEN json_valid(link.v) THEN json_type(link.v, '$.op') = 'object' ELSE 0 END
-            AND EXISTS (
-              SELECT 1 FROM db2.open_profile AS profile
-              WHERE profile.link_id = link.id AND profile.user_id = link.user_id
-            )
+          ${ownOpenProfileRooms}
           ORDER BY room.last_updated_at DESC, room.last_log_id DESC, room.id DESC
         `,
         [userId]
@@ -190,16 +194,7 @@ export function createClientAdapter(bridge: DashboardBridge): DashboardClient {
       const rows = await queryPages(
         `
           SELECT CAST(room.id AS TEXT) AS channel_id
-          FROM db1.chat_rooms AS room
-          JOIN db2.open_link AS link ON link.id = room.link_id
-          WHERE room.type = 'OD'
-            AND link.user_id = ?
-            AND link.type = 1
-            AND CASE WHEN json_valid(link.v) THEN json_type(link.v, '$.op') = 'object' ELSE 0 END
-            AND EXISTS (
-              SELECT 1 FROM db2.open_profile AS profile
-              WHERE profile.link_id = link.id AND profile.user_id = link.user_id
-            )
+          ${ownOpenProfileRooms}
             AND CASE WHEN json_valid(room.v) THEN
               json_type(room.v, '$.openlinkHome') = 'true'
               AND json_type(room.v, '$.display_user_ids') = 'text'

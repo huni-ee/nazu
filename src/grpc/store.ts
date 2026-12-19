@@ -9,12 +9,12 @@ import type { NormalChannelType, OpenChannelInfo, OpenChannelType } from '../typ
 import type { OpenProfileChangeUser } from '../types/event.js';
 
 /**
- * 메세지 조회 방향
+ * 메시지 조회 방향
  */
 export type LogDirection = 'before' | 'after';
 
 /**
- * 메세지 데이터
+ * 메시지 데이터
  */
 export interface MessageRow {
   readonly userId: string;
@@ -63,22 +63,22 @@ export interface OpenProfileRow {
 
 export interface Store {
   /**
-   * 메세지를 읽은 유저 ID를 조회한다. `read`가 `false`면 읽지 않은 유저를 조회한다.
+   * 메시지를 읽은 유저 ID를 조회한다. `read`가 `false`면 읽지 않은 유저를 조회한다.
    */
   getReaderIds(channelId: string, logId: string, read: boolean): Promise<string[]>;
 
   /**
-   * 기준 메세지에서 `direction` 쪽으로 `count`번째 메세지 ID를 조회한다.
+   * 기준 메시지에서 `direction` 쪽으로 `count`번째 메시지 ID 조회
    */
   getNearbyLogId(channelId: string, logId: string, count: number, direction: LogDirection): Promise<string | null>;
 
   /**
-   * 저장된 메세지를 복호화해 조회한다.
+   * 저장된 메시지를 복호화해 조회한다.
    */
   getMessageRow(channelId: string, logId: string): Promise<MessageRow>;
 
   /**
-   * 팀채팅에서 방장·부방장이 메세지를 가렸는지 확인한다. 가리기는 삭제 피드로 온다.
+   * 팀채팅에서 방장·부방장이 메시지를 가렸는지 확인한다. 가리기는 삭제 피드로 온다.
    */
   isHiddenByHost(channelId: string, logId: string): Promise<boolean>;
 
@@ -88,12 +88,12 @@ export interface Store {
   getLeaveInfo(channelId: string, userId: string): Promise<LeaveInfo>;
 
   /**
-   * 최근 메세지 ID를 조회한다.
+   * 최근 메시지 ID 조회
    */
   getRecentLogIds(channelId: string, count: number): Promise<string[]>;
 
   /**
-   * 기간 안의 유저별 채팅 수를 조회한다.
+   * 기간 안의 유저별 채팅 수 조회
    */
   getMessageCounts(
     channelId: string,
@@ -103,12 +103,12 @@ export interface Store {
   ): Promise<MessageCount[]>;
 
   /**
-   * 채팅방에 추가된 봇 ID를 조회한다.
+   * 채팅방에 추가된 봇 ID 조회
    */
   getBotIds(channelId: string): Promise<string[]>;
 
   /**
-   * 봇 정보를 조회한다.
+   * 봇 정보 조회
    */
   getBotRows(botIds: readonly string[]): Promise<NormalBotRow[]>;
 
@@ -118,17 +118,17 @@ export interface Store {
   getNormalRoomType(channelId: string, type: NormalChannelType): Promise<NormalChannelType>;
 
   /**
-   * 팀채팅 방장 ID를 조회한다.
+   * 팀채팅 방장 ID 조회
    */
   getTeamHostId(channelId: string): Promise<string | null>;
 
   /**
-   * 팀채팅 부방장 ID를 조회한다.
+   * 팀채팅 부방장 ID 조회
    */
   getTeamModeratorIds(channelId: string): Promise<string[]>;
 
   /**
-   * 친구 정보에서 내가 지정한 이름을 조회한다.
+   * 친구 정보에서 내가 지정한 이름 조회
    */
   getFriendName(userId: string): Promise<string | null>;
 
@@ -138,7 +138,7 @@ export interface Store {
   getOpenRoomType(channelId: string, type: OpenChannelType): Promise<OpenChannelType>;
 
   /**
-   * 오픈채팅방 정보를 조회한다.
+   * 오픈채팅방 정보 조회
    */
   getOpenRoomInfo(channelId: string): Promise<OpenChannelInfo | null>;
 
@@ -148,12 +148,12 @@ export interface Store {
   getOpenUserChannelId(userId: string): Promise<string | null>;
 
   /**
-   * 오픈프로필 원본 목록을 조회한다.
+   * 오픈프로필 원본 목록 조회
    */
   getOpenProfiles(): Promise<OpenProfileRow[]>;
 
   /**
-   * 오픈프로필 원본을 복호화한다.
+   * 오픈프로필 원본 복호화
    */
   readOpenProfile(profile: OpenProfileRow): Promise<OpenProfileChangeUser>;
 }

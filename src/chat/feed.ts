@@ -11,7 +11,8 @@ import type { ChannelRaw } from '../types/channel.js';
 import type { Attachment } from '../types/chat.js';
 import type { FeedMessageHidden, FeedUser, Member } from '../grpc/generated/arisa.pb.js';
 import { User } from '../user/user.js';
-import { JsonUtil } from '../utils/json/index.js';
+import { loadHiddenMessages, loadInvitedUsers } from '../user/feed-users.js';
+import { JsonUtil } from '../util/json-util.js';
 import { parseAttachment } from './attachment.js';
 import { Chat } from './chat.js';
 import { FeedKind } from './chat-type.js';
@@ -105,9 +106,8 @@ export class InviteFeedChat extends FeedChat {
     users: readonly FeedUser[],
     loadUsers: (userIds: string[]) => Promise<User[]>
   ): Promise<InviteFeedChat | null> {
-    const invitedUsers = await loadUsers(users.map((user) => user.id));
-    if (invitedUsers.length === 0) return null;
-    return new InviteFeedChat(invitedBy, [...invitedUsers] as [User, ...User[]]);
+    const invitedUsers = await loadInvitedUsers(users, loadUsers);
+    return invitedUsers === null ? null : new InviteFeedChat(invitedBy, invitedUsers);
   }
 }
 
@@ -118,14 +118,14 @@ export class JoinFeedChat extends FeedChat {
   declare readonly feedType: typeof FeedKind.join;
 
   /**
-   * 들어온 유저
+   * 들어온 유저. 정보가 없으면 `null`
    */
-  readonly joinedUser: User;
+  readonly joinedUser: User | null;
 
   /**
    * @internal 이벤트로 받은 객체를 쓰세요.
    */
-  constructor(user: FeedUser) {
+  constructor(user: FeedUser | undefined) {
     const joinedUser = User.fromFeed(user);
     super(FeedKind.join, joinedUser);
     this.joinedUser = joinedUser;
@@ -144,14 +144,14 @@ export class KickFeedChat extends FeedChat {
   readonly kickedBy: User | null;
 
   /**
-   * 강퇴된 유저
+   * 강퇴된 유저. 정보가 없으면 `null`
    */
-  readonly kickedUser: User;
+  readonly kickedUser: User | null;
 
   /**
    * @internal 이벤트로 받은 객체를 쓰세요.
    */
-  constructor(kickedBy: User | null, kickedUser: FeedUser) {
+  constructor(kickedBy: User | null, kickedUser: FeedUser | undefined) {
     super(FeedKind.kick, kickedBy);
     this.kickedBy = kickedBy;
     this.kickedUser = User.fromFeed(kickedUser);
@@ -164,16 +164,16 @@ export class KickFeedChat extends FeedChat {
 export class LeaveFeedChat extends FeedChat {
   declare readonly feedType: typeof FeedKind.leave;
   /**
-   * 나간 유저
+   * 나간 유저. 정보가 없으면 `null`
    */
-  readonly leftUser: User;
+  readonly leftUser: User | null;
   private readonly silent: boolean;
   private readonly kicked: boolean;
 
   /**
    * @internal 이벤트로 받은 객체를 쓰세요.
    */
-  constructor(silent: boolean, kicked: boolean, user: FeedUser) {
+  constructor(silent: boolean, kicked: boolean, user: FeedUser | undefined) {
     const leftUser = User.fromFeed(user);
     super(FeedKind.leave, leftUser);
     this.leftUser = leftUser;
@@ -182,14 +182,14 @@ export class LeaveFeedChat extends FeedChat {
   }
 
   /**
-   * 조용히 나가기 여부
+   * 조용히 나가기 여부. 퇴장 정보를 조회하지 못하면 `false`
    */
   isSilent(): boolean {
     return this.silent;
   }
 
   /**
-   * 팀채팅 강퇴 여부
+   * 팀채팅 강퇴 여부. 퇴장 정보를 조회하지 못하면 `false`
    */
   isKicked(): boolean {
     return this.kicked;
@@ -333,11 +333,11 @@ export class HandoverFeedChat extends MemberTypeChangeFeedChat {
 }
 
 /**
- * 삭제된 메세지
+ * 삭제된 메시지
  */
 export class DeletedChat extends MessageChat {
   /**
-   * 방장이나 부방장이 가린 메세지 여부. 팀채팅이 아니면 `undefined`
+   * 방장이나 부방장이 가린 메시지 여부. 팀채팅이 아니면 `undefined`
    * 팀채팅에서는 가리기도 삭제 피드로 오기 때문에 이 값으로 구분합니다.
    */
   declare readonly byHost?: boolean;
@@ -358,7 +358,7 @@ export class DeletedChat extends MessageChat {
 }
 
 /**
- * 메세지가 삭제된 피드
+ * 메시지가 삭제된 피드
  */
 export class DeleteFeedChat extends FeedChat {
   declare readonly feedType: typeof FeedKind.delete;
@@ -369,7 +369,7 @@ export class DeleteFeedChat extends FeedChat {
   readonly deletedBy: User | null;
 
   /**
-   * 삭제된 메세지
+   * 삭제된 메시지
    */
   readonly deletedChat: DeletedChat;
 
@@ -391,7 +391,7 @@ export class DeleteFeedChat extends FeedChat {
 }
 
 /**
- * 수정된 메세지
+ * 수정된 메시지
  */
 export class EditChat extends MessageChat {
   /**
@@ -428,7 +428,7 @@ export class EditChat extends MessageChat {
 }
 
 /**
- * 메세지가 수정된 피드
+ * 메시지가 수정된 피드
  */
 export class EditFeedChat extends FeedChat {
   declare readonly feedType: typeof FeedKind.edit;
@@ -439,7 +439,7 @@ export class EditFeedChat extends FeedChat {
   readonly editedBy: User | null;
 
   /**
-   * 수정된 메세지
+   * 수정된 메시지
    */
   readonly editChat: EditChat;
 
@@ -462,11 +462,11 @@ export class EditFeedChat extends FeedChat {
 }
 
 /**
- * 가려진 메세지. 원본을 찾지 못하면 `id` 말고는 모두 `null`
+ * 가려진 메시지. 원본을 찾지 못하면 `id` 말고는 모두 `null`
  */
 export class HiddenChat {
   /**
-   * 메세지 로그 ID
+   * 메시지 로그 ID
    */
   readonly id: string;
 
@@ -476,12 +476,12 @@ export class HiddenChat {
   readonly threadId: string | null;
 
   /**
-   * 메세지 타입 번호
+   * 메시지 타입 번호
    */
   readonly type: number | null;
 
   /**
-   * 메세지 내용
+   * 메시지 내용
    */
   readonly text: string | null;
 
@@ -514,36 +514,42 @@ export class HiddenChat {
 }
 
 /**
- * 방장이나 부방장이 메세지를 가린 피드
+ * 방장이나 부방장이 메시지를 가린 피드
  */
 export class HideFeedChat extends FeedChat {
   declare readonly feedType: typeof FeedKind.hide;
 
   /**
-   * 메세지를 가린 유저. 정보가 없으면 `null`
+   * 메시지를 가린 유저. 정보가 없으면 `null`
    */
   readonly hiddenBy: User | null;
 
   /**
-   * 가려진 메세지를 보낸 유저 목록. 찾지 못한 유저는 `null`
+   * 가려진 메시지를 보낸 유저 목록. 찾지 못한 유저는 `null`
    */
   readonly hiddenUsers: [User | null, ...(User | null)[]];
 
   /**
-   * 가려진 메세지 목록
+   * 가려진 메시지 목록
    */
   readonly hiddenChats: HiddenChat[];
 
   /**
    * @internal 이벤트로 받은 객체를 쓰세요.
    */
-  constructor(data: HiddenMessagesInput, hiddenBy: User | null, hiddenUsers: [User | null, ...(User | null)[]]) {
+  constructor(
+    data: HiddenMessagesInput,
+    hiddenBy: User | null,
+    hiddenUsers: [User | null, ...(User | null)[]],
+    messages?: readonly (MessageChatInput | undefined)[]
+  ) {
     super(FeedKind.hide, hiddenBy);
     this.hiddenBy = hiddenBy;
     this.hiddenUsers = hiddenUsers;
 
-    const chats = data.messageIds.map((logId) => {
-      const message = data.previousMessages.find((item) => item.messageId === logId);
+    const chats = data.messageIds.map((logId, index) => {
+      const message =
+        messages === undefined ? data.previousMessages.find((item) => item.messageId === logId) : messages[index];
       return new HiddenChat(logId, message);
     });
 
@@ -556,14 +562,8 @@ export class HideFeedChat extends FeedChat {
     data: FeedMessageHidden,
     loadUser: (member: Member | undefined) => Promise<User | null>
   ): Promise<HideFeedChat | null> {
-    const messages = data.messageIds.map((logId) =>
-      data.previousMessages.find((message) => message.messageId === logId)
-    );
-    if (messages.some((message) => message === undefined)) return null;
-
-    const users = await Promise.all(messages.map((message) => loadUser(message?.author)));
-    if (users.length === 0) return null;
-    return new HideFeedChat(data, hiddenBy, [...users] as [User | null, ...(User | null)[]]);
+    const result = await loadHiddenMessages(data, loadUser);
+    return result === null ? null : new HideFeedChat(data, hiddenBy, result.users, result.messages);
   }
 }
 

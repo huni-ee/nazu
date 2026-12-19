@@ -7,7 +7,7 @@
 import { performance } from 'node:perf_hooks';
 import { getSelfProfile } from '../../../api/auth.js';
 import { UserSelf } from '../../../user/user-self.js';
-import { isLongId } from '../../../utils/id/index.js';
+import { isLongId } from '../../../util/id.js';
 import { HttpError, readJsonBody, requireDashboardHeader, sendJson } from '../http.js';
 import { dashboardSelfName, readDashboardRoomSelfProfile } from '../self-profile.js';
 import { validateHomeSql } from '../sql.js';
@@ -267,7 +267,7 @@ async function runTool({ request, url, client }: RouteContext): Promise<unknown>
     return { results, count: results.length, successCount, failureCount: results.length - successCount };
   }
   if (url.pathname === '/api/tools/messages') {
-    if (request.method !== 'POST') throw new HttpError(405, 'POST 요청으로 메세지를 조회하세요.');
+    if (request.method !== 'POST') throw new HttpError(405, 'POST 요청으로 메시지를 조회하세요.');
     requireDashboardHeader(request);
     const body = await readJsonBody(request);
     const channelId = body.channelId;
@@ -276,12 +276,12 @@ async function runTool({ request, url, client }: RouteContext): Promise<unknown>
     }
     const values = body.messageIds;
     if (!Array.isArray(values) || values.length < 1) {
-      throw new HttpError(400, '메세지 ID 목록은 비어 있지 않은 문자열 배열로 입력하세요.');
+      throw new HttpError(400, '메시지 ID 목록은 비어 있지 않은 문자열 배열로 입력하세요.');
     }
     const messageIds: string[] = [];
     for (const value of values) {
       if (!isLongId(value)) {
-        throw new HttpError(400, '메세지 ID는 양의 64비트 정수 문자열로 입력하세요.');
+        throw new HttpError(400, '메시지 ID는 양의 64비트 정수 문자열로 입력하세요.');
       }
       messageIds.push(value);
     }
@@ -292,12 +292,12 @@ async function runTool({ request, url, client }: RouteContext): Promise<unknown>
       return { channelId, messages: messages.map((message) => message.raw) };
     } catch (error) {
       const notFound =
-        errorCode(error) === 5 || (error instanceof Error && error.message === '메세지 정보가 없습니다.');
+        errorCode(error) === 5 || (error instanceof Error && error.message === '메시지 정보가 없습니다.');
       throw new HttpError(
         notFound ? 404 : 503,
         notFound
-          ? '채팅방 또는 메세지를 찾을 수 없습니다.'
-          : '메세지를 가져올 수 없습니다. 채팅방 ID, 메세지 ID와 Arisa 연결을 확인해 주세요.'
+          ? '채팅방 또는 메시지를 찾을 수 없습니다.'
+          : '메시지를 가져올 수 없습니다. 채팅방 ID, 메시지 ID와 Arisa 연결을 확인해 주세요.'
       );
     }
   }

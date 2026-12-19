@@ -7,14 +7,14 @@
 import type { IconConfig, NavBarConfig, SiteConfig } from './types/config.js';
 
 export const siteConfig: SiteConfig = {
-  title: 'Arisa Dashboard', // 브라우저 탭 제목
+  title: 'Nazu Dashboard', // 브라우저 탭 제목
   themeColor: {
     hue: 165, // 테마 색상. 0~360, 기본값 165
     fixed: false // true면 테마 색상 선택기를 숨깁니다.
   },
   favicon: [
     {
-      src: '/images/favicon.ico'
+      src: '/images/favicon.png'
     }
   ]
 };

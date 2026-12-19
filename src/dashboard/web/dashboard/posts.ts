@@ -15,7 +15,7 @@ const FRIEND_POST_TYPES = [
   { type: 0, label: '일반 게시물' },
   { type: 1, label: '프로필 사진' },
   { type: 2, label: '배경 사진' },
-  { type: 3, label: '상태 메세지' },
+  { type: 3, label: '상태 메시지' },
   { type: 4, label: '디데이' },
   { type: 5, label: '음악' },
   { type: 6, label: '숏폼' },
