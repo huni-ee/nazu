@@ -48,9 +48,9 @@ function decorate(check: MessageCheck): MessageDecorator {
 }
 
 /**
- * 답장이나 스레드 메시지일 때만 리스너를 실행합니다. 아니면 답장으로 다시 요청하라는 안내를 채팅방에 보냅니다.
+ * 답장이나 스레드 메시지일 때만 함수를 실행합니다. 아니면 답장으로 다시 요청하라는 안내를 채팅방에 보냅니다.
  *
- * 메시지 리스너를 감싸거나 클래스 메서드 데코레이터로 씁니다.
+ * 메시지 핸들러를 감싸거나 클래스 메서드 데코레이터로 씁니다.
  *
  * @example
  * ```ts
@@ -68,22 +68,49 @@ export const isReply = decorate(async (chat, channel) => {
 });
 
 /**
- * 메시지가 두 단어 이상일 때만 리스너 실행
+ * 메시지에 파라미터가 있을 때만 함수를 실행합니다. 공백을 기준으로 두 단어 이상인지 확인합니다.
  */
-export const hasParam = decorate((chat) => chat.text.trim().split(/\s+/).length > 1);
+export const hasParam = decorate((chat) => chat.hasParam());
 
 /**
- * 보낸 유저가 관리자 목록에 있을 때만 리스너를 실행합니다. 관리자는 대시보드에서 추가합니다.
+ * 보낸 유저가 방장일 때만 함수를 실행합니다.
+ */
+export const isHost = decorate((chat) => chat.user?.isHost() ?? false);
+
+/**
+ * 보낸 유저가 부방장일 때만 함수를 실행합니다.
+ */
+export const isModerator = decorate((chat) => chat.user?.isModerator() ?? false);
+
+/**
+ * 보낸 유저가 방장 또는 부방장일 때만 함수를 실행합니다.
+ */
+export const isChannelAdmin = decorate((chat) => channelAdminCheck(chat.user));
+
+/**
+ * 보낸 유저가 대시보드에 등록된 봇 관리자일 때만 함수를 실행합니다.
  */
 export const isAdmin = decorate((chat) => adminCheck(chat.user));
 
 /**
- * 보낸 유저가 밴 목록에 없을 때만 리스너를 실행합니다. 유저 정보가 없거나 데이터베이스가 준비되지 않았어도 실행합니다.
+ * 보낸 유저가 봇 관리자, 방장, 부방장 중 하나 이상에 해당할 때만 함수를 실행합니다.
+ */
+export const isAnyAdmin = decorate((chat) => anyAdminCheck(chat.user));
+
+/**
+ * 보낸 유저가 밴 목록에 없을 때만 함수를 실행합니다. 유저 정보가 없거나 데이터베이스가 준비되지 않았어도 실행합니다.
  */
 export const isNotBanned = decorate((chat) => !banCheck(chat.user));
 
 /**
- * 관리자 등록 여부 확인
+ * 방장 또는 부방장 여부 확인. 유저가 `null`이면 `false`를 돌려줍니다.
+ */
+export function channelAdminCheck(user: User | null): boolean {
+  return (user?.isHost() || user?.isModerator()) ?? false;
+}
+
+/**
+ * 봇 관리자 등록 여부 확인
  *
  * 관리자와 밴 목록은 실행 폴더의 `data/arisa.db`에 저장됩니다. 유저가 `null`이거나 데이터베이스가 아직 준비되지 않았으면 `false`를 돌려줍니다.
  */
@@ -105,6 +132,13 @@ export function adminCheck(user: User | null): boolean {
 }
 
 /**
+ * 봇 관리자, 방장, 부방장 중 하나 이상에 해당하는지 확인합니다. 유저가 `null`이면 `false`를 돌려줍니다.
+ */
+export function anyAdminCheck(user: User | null): boolean {
+  return channelAdminCheck(user) || adminCheck(user);
+}
+
+/**
  * 밴 등록 여부 확인
  *
  * 관리자와 밴 목록은 실행 폴더의 `data/arisa.db`에 저장됩니다. 유저가 `null`이거나 데이터베이스가 아직 준비되지 않았으면 `false`를 돌려줍니다.
@@ -121,7 +155,7 @@ export function banCheck(user: User | null): boolean {
 }
 
 /**
- * 유저를 밴 목록에 추가합니다. 새로 추가했으면 `true`, 이미 있었으면 `false`
+ * 유저를 밴 목록에 추가합니다. 새로 추가했으면 `true`를 돌려줍니다. 이미 등록됐거나 유저 정보 또는 데이터베이스가 없으면 `false`를 돌려줍니다.
  */
 export function addBan(user: User | null): boolean {
   if (user === null) return false;
@@ -134,7 +168,7 @@ export function addBan(user: User | null): boolean {
 }
 
 /**
- * 유저를 밴 목록에서 뺍니다. 뺐으면 `true`, 목록에 없었으면 `false`
+ * 유저를 밴 목록에서 제거합니다. 제거했으면 `true`를 돌려줍니다. 목록에 없거나 유저 정보 또는 데이터베이스가 없으면 `false`를 돌려줍니다.
  */
 export function removeBan(user: User | null): boolean {
   if (user === null) return false;

@@ -145,6 +145,13 @@ export class MessageChat extends Chat {
   }
 
   /**
+   * 메시지에 파라미터가 있는지 확인합니다. 공백을 기준으로 두 단어 이상이면 `true`를 돌려줍니다.
+   */
+  hasParam(): boolean {
+    return this.text.trim().split(/\s+/).length > 1;
+  }
+
+  /**
    * 중복 없이 모은 멘션 유저 목록. 멘션이 없으면 빈 배열
    */
   get mentions(): Promise<User[]> {
